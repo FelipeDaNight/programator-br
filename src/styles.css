@@ -188,3 +188,188 @@ body,
   align-items: center;
   gap: 4px;
 }
+
+/* ─── HUD do mundo ──────────────────────────────────────────────────────── */
+
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 1px 6px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 10%);
+  font:
+    600 12px/1.4 ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+  text-align: center;
+}
+
+.crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 85%);
+  box-shadow: 0 0 0 1.5px rgb(0 0 0 / 45%);
+  pointer-events: none;
+  transition: transform 120ms ease;
+}
+
+.crosshair--active {
+  transform: scale(1.8);
+  background: #93c5fd;
+}
+
+.interact-prompt {
+  position: fixed;
+  top: calc(50% + 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 60%);
+  color: #f9fafb;
+  font-size: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.notice {
+  position: fixed;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(560px, 90vw);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: rgb(17 24 39 / 88%);
+  color: #f9fafb;
+  font-size: 15px;
+  text-align: center;
+  pointer-events: none;
+  animation: notice-in 160ms ease-out;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+/* ─── Menu de pausa ─────────────────────────────────────────────────────── */
+
+.pause-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(15 23 42 / 55%);
+  backdrop-filter: blur(3px);
+}
+
+.pause-menu {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: 12px;
+  background: rgb(17 24 39 / 95%);
+  color: #f3f4f6;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 40%);
+  box-sizing: border-box;
+}
+
+.pause-menu h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.pause-subtitle {
+  margin: 4px 0 18px;
+  color: #9ca3af;
+}
+
+.pause-menu h2 {
+  margin: 20px 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+}
+
+.pause-play {
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font:
+    600 16px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.pause-play:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.pause-play:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.pause-error {
+  margin: 8px 0 0;
+  color: #fca5a5;
+  font-size: 14px;
+}
+
+.pause-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.pause-controls div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pause-controls dd {
+  margin: 0;
+  font-size: 14px;
+}
+
+.pause-setting {
+  display: grid;
+  grid-template-columns: 1fr 120px 44px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.pause-setting output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.pause-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #93c5fd;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}

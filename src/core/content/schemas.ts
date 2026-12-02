@@ -30,6 +30,7 @@ export const stageSchema = z.enum(['demo', 'guided', 'challenge']);
 
 /** Estações do escritório. Uma estação nova exige um objeto 3D, logo, código. */
 export const stationSchema = z.enum(['workstation', 'rack']);
+export type Station = z.infer<typeof stationSchema>;
 
 const absolutePath = z
   .string()

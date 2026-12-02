@@ -67,6 +67,21 @@ Aliases: `@sim/*`, `@core/*`, `@state/*`, `@game/*`, `@ui/*`, `@content/*`.
   com menu "Clique para continuar" e configurações. O Chrome rejeita `requestPointerLock` por ~1 s
   após uma liberação; o retomar precisa tolerar essa falha.
 
+### Implementação (Etapa 6)
+
+- `src/game/World.tsx`: Canvas + `<Physics>` (Rapier) + escritório + jogador.
+- `src/game/player/`: `movement.ts` e `look.ts` são matemática pura testada; `Player.tsx` usa o
+  `KinematicCharacterController` do Rapier (cápsula de 1,6 m, olhos a 1,6 m, anda 3,2 m/s e
+  corre 5,5 m/s com Shift). O controlador é criado e liberado no mesmo `useEffect` por causa do
+  StrictMode.
+- `src/game/interaction/`: `<Interactable id label station message?>` marca um grupo pelo
+  `userData` e cuida do destaque (emissive). `InteractionSystem` lança um raio do centro da
+  câmera, com alcance de 2 m e bloqueado por paredes e móveis.
+- `src/core/gameMachine.ts`: `paused` ⇄ `exploring`; `src/state/gameStore.ts` guarda modo, alvo
+  na mira, avisos e a função de pedir pointer lock (registrada pela cena, chamada pela UI).
+- O escritório é feito de primitivas (`Block`, `BoxCollider`). Estações: `workstation` (sua mesa)
+  e `rack`. Objetos decorativos usam `station: null` + `message`.
+
 ## Modo focado
 
 Máquina de estados explícita no store:
@@ -205,7 +220,7 @@ chamados de Estagiário.
 3. Simulador de terminal
 4. Simulador de rede
 5. Python no worker
-6. Mundo em primeira pessoa
+6. Mundo em primeira pessoa ✅ (feita antes da 3, a pedido)
 7. Sistema de foco
 8. Telas + modo livre (marco jogável)
 9. Fluxos de estágio (demo, guiada, chamado)

@@ -17,8 +17,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: { alias: aliases },
   build: {
-    // three.js + R3F sozinhos já passam de 500 kB. Monaco e Pyodide serão
-    // carregados sob demanda (import dinâmico), então não entram neste chunk.
-    chunkSizeWarningLimit: 1500,
+    // O chunk da cena 3D (carregado sob demanda) tem ~3,2 MB: three.js + o WASM do
+    // Rapier embutido em base64 (~2 MB). Monaco e Pyodide também serão sob demanda.
+    chunkSizeWarningLimit: 3500,
   },
 });
