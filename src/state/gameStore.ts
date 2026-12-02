@@ -28,6 +28,8 @@ export interface GameState {
   pointerLockError: string | null;
   /** Registrada pela cena 3D; a UI chama ao clicar em "Jogar". */
   requestPointerLock: (() => void) | null;
+  /** Medidor de FPS (F3). */
+  showFps: boolean;
 
   dispatch: (event: GameEvent) => void;
   setTarget: (target: InteractTarget | null) => void;
@@ -35,6 +37,7 @@ export interface GameState {
   clearNotice: (id: number) => void;
   setPointerLockError: (message: string | null) => void;
   setPointerLockRequester: (request: (() => void) | null) => void;
+  toggleFps: () => void;
 }
 
 let noticeSeq = 0;
@@ -46,6 +49,7 @@ export function createGameStore() {
     notice: null,
     pointerLockError: null,
     requestPointerLock: null,
+    showFps: false,
 
     dispatch: (event) => {
       const next = transition(get().mode, event);
@@ -74,6 +78,9 @@ export function createGameStore() {
     },
     setPointerLockRequester: (request) => {
       set({ requestPointerLock: request });
+    },
+    toggleFps: () => {
+      set((s) => ({ showFps: !s.showFps }));
     },
   }));
 }

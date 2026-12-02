@@ -8,6 +8,7 @@ const CONTROLS: [string, string][] = [
   ['Mouse', 'Olhar'],
   ['E', 'Usar o objeto na mira'],
   ['Esc', 'Pausar'],
+  ['F3', 'Mostrar FPS'],
 ];
 
 /** Tela inicial e de pausa: o pointer lock só pode ser pedido a partir de um clique. */

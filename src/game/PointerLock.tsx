@@ -9,6 +9,7 @@ const RETRY_MESSAGE =
  * Liga o pointer lock do navegador à máquina de estados.
  * - Registra no store a função que a UI chama no botão "Jogar".
  * - Traduz `pointerlockchange` em POINTER_LOCKED / POINTER_UNLOCKED.
+ * - F3 liga/desliga o medidor de FPS.
  */
 export function PointerLock() {
   const canvas = useThree((s) => s.gl.domElement);
@@ -38,11 +39,20 @@ export function PointerLock() {
       setPointerLockError(RETRY_MESSAGE);
     };
 
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.code === 'F3') {
+        event.preventDefault(); // F3 também é "localizar" no navegador
+        gameStore.getState().toggleFps();
+      }
+    };
+
     setPointerLockRequester(request);
+    window.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerlockchange', onChange);
     document.addEventListener('pointerlockerror', onError);
     return () => {
       setPointerLockRequester(null);
+      window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerlockchange', onChange);
       document.removeEventListener('pointerlockerror', onError);
     };
