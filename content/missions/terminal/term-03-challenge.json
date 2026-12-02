@@ -73,5 +73,13 @@
     "Primeiro descubra onde está a pasta financeiro: use `ls` e `cd`.",
     "Dentro de financeiro: crie `relatorios` e mova só os arquivos que terminam em .csv.",
     "`cd compartilhado/financeiro`, depois `mkdir relatorios`, `mv *.csv relatorios/` e `ls relatorios`."
-  ]
+  ],
+  "solution": {
+    "commands": [
+      "cd compartilhado/financeiro",
+      "mkdir relatorios",
+      "mv *.csv relatorios/",
+      "ls relatorios"
+    ]
+  }
 }

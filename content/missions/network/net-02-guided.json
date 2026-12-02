@@ -121,5 +121,13 @@
       },
       "hint": "`ping 10.0.0.10`. Se falhar, confira o gateway com `ip route`."
     }
-  ]
+  ],
+  "solution": {
+    "commands": [
+      "ip addr add 192.168.1.11/24 dev eth0",
+      "ping 192.168.1.20",
+      "ip route add default via 192.168.1.1",
+      "ping 10.0.0.10"
+    ]
+  }
 }

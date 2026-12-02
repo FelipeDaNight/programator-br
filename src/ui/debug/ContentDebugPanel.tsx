@@ -29,7 +29,13 @@ const SAVE_STATUS_LABEL: Record<LoadStatus, string> = {
  * Painel provisório (só em desenvolvimento) para inspecionar o conteúdo
  * e simular a progressão antes de existir a interface do jogo.
  */
-export function ContentDebugPanel({ content }: { content: GameContent }) {
+export function ContentDebugPanel({
+  content,
+  onOpenTerminal,
+}: {
+  content: GameContent;
+  onOpenTerminal: () => void;
+}) {
   const progress = useProgress((s) => s.progress);
   const loadStatus = useProgress((s) => s.loadStatus);
   const lastCompletion = useProgress((s) => s.lastCompletion);
@@ -116,6 +122,9 @@ export function ContentDebugPanel({ content }: { content: GameContent }) {
           Conceitos aprendidos: {learned.size}/{content.concepts.size} · Save:{' '}
           {SAVE_STATUS_LABEL[loadStatus]}
         </small>
+        <button type="button" onClick={onOpenTerminal}>
+          Terminal de teste
+        </button>
         <button type="button" onClick={reset}>
           Zerar progresso
         </button>

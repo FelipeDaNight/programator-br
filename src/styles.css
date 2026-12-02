@@ -373,3 +373,175 @@ kbd {
   font-size: 13px;
   cursor: pointer;
 }
+
+/* ─── Terminal ──────────────────────────────────────────────────────────── */
+
+.terminal {
+  --term-bg: #0b1020;
+  --term-fg: #d1d5db;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  cursor: text;
+}
+
+.terminal-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+
+.terminal-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal-current {
+  display: flex;
+  align-items: baseline;
+  white-space: pre;
+}
+
+.terminal-prompt {
+  color: #4ade80;
+}
+
+.terminal-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  caret-color: #f9fafb;
+}
+
+.terminal-stderr {
+  color: #fca5a5;
+}
+
+.terminal-explain {
+  color: #fcd34d;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  padding-left: 8px;
+}
+
+.terminal-info,
+.terminal-muted {
+  color: #9ca3af;
+}
+
+.terminal-dir {
+  color: #60a5fa;
+  font-weight: 600;
+}
+
+.terminal-accent {
+  color: #f472b6;
+}
+
+/* ─── Terminal de teste (debug) ─────────────────────────────────────────── */
+
+.playground {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: #111827;
+  color: #f3f4f6;
+  font-size: 13px;
+}
+
+.playground-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #1f2937;
+}
+
+.playground-bar strong {
+  margin-right: auto;
+}
+
+.playground-bar button,
+.playground-bar select {
+  font: inherit;
+  cursor: pointer;
+}
+
+.playground-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.playground-body > .terminal {
+  flex: 1;
+}
+
+.playground-status {
+  width: 340px;
+  overflow-y: auto;
+  padding: 12px 16px;
+  border-left: 1px solid #1f2937;
+}
+
+.playground-status h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.playground-ticket {
+  margin: 0 0 12px;
+  color: #9ca3af;
+}
+
+.playground-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.playground-checks small {
+  display: block;
+  margin: 2px 0 0 16px;
+  color: #fcd34d;
+}
+
+.playground-checks .playground-cmd {
+  display: block;
+  margin: 2px 0 0 16px;
+  color: #4ade80;
+}
+
+.playground-pass {
+  color: #4ade80;
+}
+
+.playground-status pre {
+  padding: 8px;
+  border-radius: 6px;
+  background: #0b1020;
+}
+
+.terminal-explain code,
+.terminal-info code,
+.playground-checks code:not(.playground-cmd) {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 8%);
+  font-family: 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
+}

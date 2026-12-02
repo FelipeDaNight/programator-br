@@ -76,5 +76,8 @@
       },
       "hint": "`ls logs` lista a pasta sem você precisar entrar nela."
     }
-  ]
+  ],
+  "solution": {
+    "commands": ["mkdir logs", "mv *.log logs/", "ls logs"]
+  }
 }

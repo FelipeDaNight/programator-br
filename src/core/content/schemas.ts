@@ -256,6 +256,16 @@ export type GuidedStep = z.infer<typeof guidedStepSchema>;
 
 // ─── Missão ────────────────────────────────────────────────────────────────
 
+/**
+ * Gabarito (não aparece para o jogador): usado nos testes para garantir que
+ * toda missão tem solução e que os validadores aceitam a resposta certa.
+ */
+const solutionSchema = z.union([
+  z.object({ commands: z.array(z.string().min(1)).min(1) }),
+  z.object({ code: z.string().min(1) }),
+]);
+export type Solution = z.infer<typeof solutionSchema>;
+
 const missionBase = z.object({
   id: missionIdSchema,
   title: z.string().min(1),
@@ -284,12 +294,14 @@ export const missionSchema = z.discriminatedUnion('stage', [
     stage: z.literal('guided'),
     xp: z.number().int().positive(),
     steps: z.array(guidedStepSchema).min(1),
+    solution: solutionSchema.optional(),
   }),
   missionBase.extend({
     stage: z.literal('challenge'),
     xp: z.number().int().positive(),
     validators: z.array(validatorSchema).min(1),
     hints: z.array(z.string().min(1)).min(1).max(3),
+    solution: solutionSchema.optional(),
   }),
 ]);
 
@@ -368,3 +380,9 @@ export const balanceSchema = z.object({
   }),
 });
 export type Balance = z.infer<typeof balanceSchema>;
+
+// ─── Explicações de erros ──────────────────────────────────────────────────
+
+/** Código do erro (ou `código.comando`, ou `_hint.*`) → explicação com {parâmetros}. */
+export const errorExplanationsSchema = z.record(z.string().min(1), z.string().min(1));
+export type ErrorExplanations = z.infer<typeof errorExplanationsSchema>;

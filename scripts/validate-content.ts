@@ -36,6 +36,10 @@ const raw: RawContent = {
   npcs: collect('content/npcs', false),
   balance: { file: 'content/balance.json', data: readJson(join(root, 'content/balance.json')) },
   ranks: { file: 'content/ranks.json', data: readJson(join(root, 'content/ranks.json')) },
+  terminalErrors: {
+    file: 'content/errors/terminal.json',
+    data: readJson(join(root, 'content/errors/terminal.json')),
+  },
 };
 
 const result = validateContent(raw);

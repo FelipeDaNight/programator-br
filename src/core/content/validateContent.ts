@@ -1,16 +1,21 @@
+import { TERMINAL_ERROR_CODES } from '@sim/terminal';
 import { z } from 'zod';
 import { checkConceptOrder, findPrerequisiteCycle } from './conceptGraph';
 import {
   balanceSchema,
   conceptSchema,
+  errorExplanationsSchema,
   missionSchema,
   npcSchema,
   ranksSchema,
   type Balance,
   type Concept,
+  type ErrorExplanations,
   type InitialState,
   type Mission,
   type Track,
+  type Validator,
+  type ValidatorType,
   type Npc,
   type Rank,
 } from './schemas';
@@ -24,6 +29,7 @@ export interface RawContent {
   npcs: Record<string, unknown>;
   balance: { file: string; data: unknown };
   ranks: { file: string; data: unknown };
+  terminalErrors: { file: string; data: unknown };
 }
 
 export interface GameContent {
@@ -34,7 +40,16 @@ export interface GameContent {
   npcs: ReadonlyMap<string, Npc>;
   ranks: readonly Rank[];
   balance: Balance;
+  terminalErrors: ErrorExplanations;
 }
+
+/** Chaves extras obrigatórias em content/errors/terminal.json, além de um texto por código. */
+export const TERMINAL_HINT_KEYS = [
+  '_hint.caseMatch',
+  '_hint.suggestion',
+  '_hint.windows',
+  '_hint.globNoMatch',
+] as const;
 
 export interface ContentIssue {
   file: string;
@@ -50,6 +65,29 @@ const STATE_KIND_BY_TRACK: Partial<Record<Track, InitialState['kind']>> = {
   python: 'python',
   network: 'network',
 };
+
+/** Tipos de validador que cada trilha sabe executar (cada simulador entende os seus). */
+const VALIDATOR_TYPES_BY_TRACK: Partial<Record<Track, readonly ValidatorType[]>> = {
+  terminal: ['fs_exists', 'fs_not_exists', 'fs_glob_count', 'command_ran'],
+  python: ['python_function_defined', 'python_tests', 'python_ast'],
+  network: ['net_ping', 'net_iface_in_subnet', 'net_default_gateway', 'command_ran'],
+};
+
+function validatorsOf(mission: Mission): { where: string; validator: Validator }[] {
+  if (mission.stage === 'challenge') {
+    return mission.validators.map((validator, i) => ({ where: `validators.${i}`, validator }));
+  }
+  if (mission.stage === 'guided') {
+    return mission.steps.flatMap((step, i) => [
+      { where: `steps.${i}.validator`, validator: step.validator },
+      ...step.commonMistakes.map((m, j) => ({
+        where: `steps.${i}.commonMistakes.${j}.detector`,
+        validator: m.detector,
+      })),
+    ]);
+  }
+  return [];
+}
 
 function formatZodError(error: z.ZodError): string[] {
   return error.issues.map((issue) => {
@@ -115,6 +153,18 @@ export function validateContent(raw: RawContent): ContentResult {
   const npcs = parseCollection(raw.npcs, npcSchema, 'NPC', issues);
   const balance = parseSingle(raw.balance, balanceSchema, issues);
   const ranks = parseSingle(raw.ranks, ranksSchema, issues);
+  const terminalErrors = parseSingle(raw.terminalErrors, errorExplanationsSchema, issues);
+
+  if (terminalErrors) {
+    for (const key of [...TERMINAL_ERROR_CODES, ...TERMINAL_HINT_KEYS]) {
+      if (!(key in terminalErrors)) {
+        issues.push({
+          file: raw.terminalErrors.file,
+          message: `Falta a explicação para "${key}".`,
+        });
+      }
+    }
+  }
 
   if (ranks) {
     const seen = new Set<string>();
@@ -160,6 +210,14 @@ export function validateContent(raw: RawContent): ContentResult {
         `A trilha "${mission.track}" espera initialState.kind = "${expectedState}", mas recebeu "${mission.initialState.kind}".`,
       );
     }
+    const allowed = VALIDATOR_TYPES_BY_TRACK[mission.track];
+    for (const { where, validator } of validatorsOf(mission)) {
+      if (allowed && !allowed.includes(validator.type)) {
+        ref(
+          `${where}: o validador "${validator.type}" não serve para a trilha "${mission.track}".`,
+        );
+      }
+    }
     if (mission.initialState.kind === 'network') {
       const hostIds = mission.initialState.hosts.map((h) => h.id);
       if (!hostIds.includes(mission.initialState.sessionHost)) {
@@ -183,7 +241,7 @@ export function validateContent(raw: RawContent): ContentResult {
     }
   }
 
-  if (issues.length > 0 || !balance || !ranks) {
+  if (issues.length > 0 || !balance || !ranks || !terminalErrors) {
     return { ok: false, issues };
   }
 
@@ -197,6 +255,7 @@ export function validateContent(raw: RawContent): ContentResult {
       npcs: new Map([...npcs].map(([id, { item }]) => [id, item])),
       ranks,
       balance,
+      terminalErrors,
     },
   };
 }

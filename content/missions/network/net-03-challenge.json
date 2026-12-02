@@ -104,5 +104,14 @@
     "Comece olhando a configuração atual do PC-07 e compare com a dos outros PCs do escritório (rede 192.168.1.0/24).",
     "A máscara do PC-07 está errada. Com ela, nem o gateway fica na mesma rede.",
     "`ip addr del 192.168.1.70/30 dev eth0`, depois `ip addr add 192.168.1.70/24 dev eth0`, e teste com `ping`."
-  ]
+  ],
+  "solution": {
+    "commands": [
+      "ip addr show",
+      "ip addr del 192.168.1.70/30 dev eth0",
+      "ip addr add 192.168.1.70/24 dev eth0",
+      "ping 192.168.1.20",
+      "ping 10.0.0.10"
+    ]
+  }
 }

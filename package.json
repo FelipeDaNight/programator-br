@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run validate:content && npm run typecheck && npm run lint && npm run format:check && npm test",
-    "validate:content": "tsx scripts/validate-content.ts",
+    "validate:content": "tsx --tsconfig tsconfig.node.json scripts/validate-content.ts",
     "prebuild": "npm run validate:content"
   },
   "dependencies": {

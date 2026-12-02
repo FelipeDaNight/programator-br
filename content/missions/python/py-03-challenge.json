@@ -63,5 +63,8 @@
     "É a mesma ideia da média das notas: somar tudo e dividir pela quantidade.",
     "Você vai precisar de um acumulador, um `for`, o `len` e um `return`.",
     "def media_vendas(vendas):\n    total = 0\n    for venda in vendas:\n        total = total + ...\n    return total / ..."
-  ]
+  ],
+  "solution": {
+    "code": "def media_vendas(vendas):\n    total = 0\n    for venda in vendas:\n        total = total + venda\n    return total / len(vendas)\n"
+  }
 }

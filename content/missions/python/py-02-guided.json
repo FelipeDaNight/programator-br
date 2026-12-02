@@ -95,5 +95,8 @@
       },
       "hint": "Se o passo anterior passou, este também deve passar. Confira se o `return` está fora do `for`."
     }
-  ]
+  ],
+  "solution": {
+    "code": "def calcular_media(notas):\n    total = 0\n    for nota in notas:\n        total = total + nota\n    media = total / len(notas)\n    return media\n"
+  }
 }

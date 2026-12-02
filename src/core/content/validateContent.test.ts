@@ -117,6 +117,23 @@ describe('validateContent detecta problemas', () => {
     expect(issuesOf(raw).some((i) => i.includes('ordem crescente'))).toBe(true);
   });
 
+  it('validador de outra trilha', () => {
+    const raw = rawCopy();
+    const { data } = missionFile(raw, 'term-03-challenge');
+    (data.validators as Json[])[0] = { type: 'net_ping', from: 'pc-01', to: '10.0.0.1' };
+    expect(issuesOf(raw).join('\n')).toContain(
+      'validators.0: o validador "net_ping" não serve para a trilha "terminal"',
+    );
+  });
+
+  it('explicação de erro do terminal faltando', () => {
+    const raw = rawCopy();
+    delete (raw.terminalErrors.data as Json).not_found;
+    expect(issuesOf(raw)).toEqual([
+      'content/errors/terminal.json: Falta a explicação para "not_found".',
+    ]);
+  });
+
   it('JSON de balanceamento inválido', () => {
     const raw = rawCopy();
     raw.balance.data = { stages: { demo: { xp: -1 } } };

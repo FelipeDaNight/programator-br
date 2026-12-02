@@ -112,6 +112,25 @@ exploring → entering_focus → focused(taskType, missionId | null) → exiting
 - Mensagens de erro no formato original (em inglês, como no bash) + explicação em português
   logo abaixo.
 
+### Implementação (Etapa 3)
+
+- `src/sim/terminal/`: VFS imutável com compartilhamento estrutural (cada comando guarda o
+  estado depois dele no histórico, de graça), lexer (aspas, `\`, `;`, `&&`), curingas
+  (`*`, `?`, `[...]`), `~`, `cd -`. Comandos: `ajuda` (`help`), `pwd`, `ls [-a -l]`, `cd`,
+  `mkdir [-p]`, `mv`, `cp [-r]`, `rm [-r -f]`, `cat`, `touch`, `echo`, `clear`.
+- Fora do escopo (avisa em vez de falhar calado): `|`, `>`, `<`, `$()`, crases, `&`.
+- Cada erro tem um **código** (`not_found`, `command_not_found`...) e parâmetros. A explicação
+  em português vem de `content/errors/terminal.json` (chave `código` ou `código.comando`, mais
+  dicas `_hint.*`: maiúsculas, comando parecido, comando do Windows, curinga sem resultado).
+  O validador de conteúdo exige um texto para cada código.
+- Comandos do Windows (`dir`, `cls`, `copy`, `ipconfig`...) são reconhecidos e o jogo diz o
+  equivalente no Linux.
+- Tab completa comandos e caminhos (só pastas para `cd`/`mkdir`); diferente do bash, já lista
+  as opções no primeiro Tab. Ctrl+C cancela a linha (com texto selecionado, copia); Ctrl+L limpa.
+- `src/ui/terminal/TerminalView.tsx` só desenha e lê o teclado; a lógica é da `TerminalSession`.
+- Em desenvolvimento, o painel de debug (com o jogo pausado) tem um **Terminal de teste**: terminal
+  livre ou o estado inicial de qualquer missão de terminal, com os validadores ao vivo e o gabarito.
+
 ## Python
 
 - Pyodide num Web Worker, carregado sob demanda na primeira abertura do editor.
@@ -160,13 +179,24 @@ um executor por tipo:
 - `net_iface_in_subnet`, `net_default_gateway`: configuração de um host
 - `sql_result` (Fase 2+)
 
-Os tipos estão em `src/core/content/schemas.ts`; os executores entram com cada simulador.
+Os tipos estão em `src/core/content/schemas.ts`; os executores entram com cada simulador
+(terminal: `src/core/validators/terminal.ts`). O validador de conteúdo recusa um tipo de
+validador que a trilha não sabe executar (ex.: `net_ping` numa missão de terminal).
 Na prática guiada, `commonMistakes[].detector` é um validador que, quando **passa**, indica o
-erro descrito.
+erro descrito. O erro comum **reprova o passo** mesmo que o validador principal passe (ex.: os
+`.log` foram para `logs`, mas o `notas.txt` foi junto).
 
-Validadores de sistema de arquivos detectam quase-acertos automaticamente (maiúsculas diferentes,
-diretório errado). Mensagens de falha ficam no JSON da missão, em português, com interpolação
-(`{got}`, `{expected}`).
+Validadores de sistema de arquivos detectam quase-acertos automaticamente: maiúsculas diferentes
+("Encontrei “Logs”, mas o nome pedido é “logs”"), lugar errado ("está em ~/docs, mas deveria
+estar em ~"), tipo errado (arquivo em vez de pasta). Sem quase-acerto, vale a mensagem do JSON
+da missão (interpolação `{got}`, `{expected}`, `{path}`) ou uma padrão em português.
+
+### Gabarito
+
+Missões guiadas e chamados podem ter `solution` (`commands` ou `code`), que nunca aparece para o
+jogador. Testes automáticos garantem, para toda missão de terminal: o estado inicial **não**
+passa; o gabarito passa em todos os validadores/passos sem gerar erro; o roteiro de cada
+demonstração roda sem erro. Rede e Python ganham o mesmo teste nas etapas 4 e 5.
 
 ## XP e progressão
 
@@ -191,6 +221,7 @@ content/
   npcs/<id>.json               nome, cargo, setor, avatar (iniciais + cor)
   concepts/<id>.json           uma página do Manual do Técnico por conceito
   missions/<trilha>/<id>.json  uma missão; o nome do arquivo é igual ao id
+  errors/terminal.json         explicação em português de cada erro do terminal
 ```
 
 `npm run validate:content` (também no `prebuild` e no `npm run check`) valida schemas,
@@ -217,7 +248,7 @@ chamados de Estagiário.
 
 1. Base do projeto ✅
 2. Modelo de conteúdo (schemas, grafo de conceitos, balanceamento, progressão, save, stores) ✅
-3. Simulador de terminal
+3. Simulador de terminal ✅
 4. Simulador de rede
 5. Python no worker
 6. Mundo em primeira pessoa ✅ (feita antes da 3, a pedido)
