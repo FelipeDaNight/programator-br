@@ -92,7 +92,8 @@
       "say": "Testo com `ping` o servidor de impressão, 192.168.1.20. Falhou! Com /30, minha \"rede\" só vai até .11, então o .20 parece estar em outra rede.",
       "action": {
         "type": "command",
-        "input": "ping 192.168.1.20"
+        "input": "ping 192.168.1.20",
+        "expectFailure": true
       }
     },
     {
@@ -120,7 +121,8 @@
       "say": "E o servidor de arquivos, 10.0.0.10? Ele está em outra rede, e o PC não sabe como chegar lá.",
       "action": {
         "type": "command",
-        "input": "ping 10.0.0.10"
+        "input": "ping 10.0.0.10",
+        "expectFailure": true
       }
     },
     {

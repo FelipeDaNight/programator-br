@@ -226,7 +226,12 @@ export type NetworkHost = z.infer<typeof networkHost>;
 
 /** Ação que a mentora executa num passo da demonstração. */
 const demoAction = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('command'), input: z.string().min(1) }),
+  z.object({
+    type: z.literal('command'),
+    input: z.string().min(1),
+    /** O comando falha de propósito (a mentora mostra um erro e como corrigir). */
+    expectFailure: z.boolean().optional(),
+  }),
   /** Substitui o conteúdo inteiro do editor (facilita voltar passos). */
   z.object({ type: z.literal('code'), code: z.string() }),
   z.object({ type: z.literal('run_code') }),

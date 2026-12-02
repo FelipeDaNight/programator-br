@@ -5,7 +5,7 @@ import { explainTerminalError } from './terminalErrors';
 
 const content = getBundledContent();
 if (!content.ok) throw new Error('conteúdo inválido');
-const explanations = content.content.terminalErrors;
+const explanations = content.content.errorExplanations;
 
 /** Explicação do primeiro erro que a linha de comando produz. */
 function explain(input: string): string[] {
@@ -54,5 +54,27 @@ describe('explicação dos erros do terminal', () => {
   it('sem texto para o código, devolve vazio', () => {
     const error: TerminalError = { code: 'not_found', params: { path: 'x' } };
     expect(explainTerminalError(error, {})).toEqual([]);
+  });
+});
+
+describe('explicação dos erros de rede', () => {
+  it('a variação (reason) escolhe o texto mais específico', () => {
+    const base: TerminalError = {
+      code: 'network_unreachable',
+      params: { target: '10.0.0.10', reason: 'no_route' },
+      command: 'ping',
+    };
+    expect(explainTerminalError(base, explanations)[0]).toContain('não há gateway padrão');
+    expect(
+      explainTerminalError({ ...base, params: { reason: 'no_address' } }, explanations)[0],
+    ).toContain('ainda não tem endereço IP');
+    expect(
+      explainTerminalError(
+        { code: 'host_unreachable', params: { nexthop: '192.168.1.254', reason: 'gateway' } },
+        explanations,
+      )[0],
+    ).toBe(
+      'O gateway 192.168.1.254 não respondeu: nenhum equipamento da rede tem esse IP. Confira o gateway com `ip route`.',
+    );
   });
 });

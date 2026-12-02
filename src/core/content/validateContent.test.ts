@@ -128,9 +128,15 @@ describe('validateContent detecta problemas', () => {
 
   it('explicação de erro do terminal faltando', () => {
     const raw = rawCopy();
-    delete (raw.terminalErrors.data as Json).not_found;
+    delete (raw.errors['content/errors/terminal.json'] as Json).not_found;
+    expect(issuesOf(raw)).toEqual(['content/errors: Falta a explicação para "not_found".']);
+  });
+
+  it('explicação de erro repetida em dois arquivos', () => {
+    const raw = rawCopy();
+    raw.errors['content/errors/zz-extra.json'] = { not_found: 'outra' };
     expect(issuesOf(raw)).toEqual([
-      'content/errors/terminal.json: Falta a explicação para "not_found".',
+      'content/errors/zz-extra.json: Explicação "not_found" repetida (também em content/errors/terminal.json).',
     ]);
   });
 

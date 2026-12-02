@@ -1,81 +1,96 @@
 /**
- * Toda missão de terminal precisa ter solução: o gabarito passa em todos os
- * validadores, o estado inicial não passa, e as demonstrações rodam sem erro.
+ * Toda missão de terminal e de rede precisa ter solução: o gabarito passa em
+ * todos os validadores, o estado inicial não passa, e as demonstrações rodam
+ * como o roteiro diz (só falha o que está marcado com `expectFailure`).
  */
 import {
-  checkTerminal,
-  checkTerminalStep,
-  isTerminalValidator,
-  shellFromInitialState,
-} from '@core/validators/terminal';
+  checkGuidedStep,
+  checkValidators,
+  createMissionShell,
+  isShellState,
+  isShellValidator,
+} from '@core/validators/shell';
 import { execute, type ShellState } from '@sim/terminal';
 import { describe, expect, it } from 'vitest';
 import { getBundledContent } from './bundledContent';
-import type { Mission } from './schemas';
 
 const result = getBundledContent();
 if (!result.ok) throw new Error('conteúdo inválido');
-const terminalMissions = result.content.missions.filter(
-  (m): m is Mission & { initialState: { kind: 'terminal' } } => m.initialState.kind === 'terminal',
-);
+const missions = result.content.missions.filter((m) => isShellState(m.initialState));
 
-function initial(mission: (typeof terminalMissions)[number]): ShellState {
-  return shellFromInitialState(mission.initialState);
+function shellOf(initial: (typeof missions)[number]['initialState']) {
+  if (!isShellState(initial)) throw new Error('missão sem terminal');
+  return createMissionShell(initial);
 }
 
-/** Roda os comandos e falha se algum produzir erro. */
-function runClean(state: ShellState, commands: readonly string[]): ShellState {
+/** Roda os comandos; cada um deve falhar só se `expectFailure`. */
+function runAll(
+  initial: (typeof missions)[number]['initialState'],
+  commands: readonly { input: string; expectFailure?: boolean | undefined }[],
+): ShellState {
+  const { state, registry } = shellOf(initial);
   let current = state;
-  for (const command of commands) {
-    const { state: next, lines } = execute(current, command);
-    expect(
-      lines.filter((l) => l.stream === 'stderr'),
-      `"${command}"`,
-    ).toEqual([]);
+  for (const { input, expectFailure = false } of commands) {
+    const { state: next, lines } = execute(current, input, registry);
+    const failed = next.history.at(-1)?.exitCode !== 0;
+    expect(failed, `"${input}" ${expectFailure ? 'deveria falhar' : 'falhou'}`).toBe(expectFailure);
+    if (!expectFailure)
+      expect(
+        lines.filter((l) => l.error),
+        `"${input}"`,
+      ).toEqual([]);
     current = next;
   }
   return current;
 }
 
-describe.each(terminalMissions.map((m) => [m.id, m] as const))('%s', (_id, mission) => {
+describe.each(missions.map((m) => [m.id, m] as const))('%s', (_id, mission) => {
   if (mission.stage === 'demo') {
-    it('o roteiro da demonstração roda sem erros', () => {
+    it('o roteiro da demonstração roda como descrito', () => {
       const commands = mission.script.flatMap((s) =>
-        s.action?.type === 'command' ? [s.action.input] : [],
+        s.action?.type === 'command' ? [s.action] : [],
       );
       expect(commands.length).toBeGreaterThan(0);
-      runClean(initial(mission), commands);
+      runAll(mission.initialState, commands);
     });
     return;
   }
 
-  it('tem gabarito em comandos', () => {
-    expect(mission.solution && 'commands' in mission.solution).toBe(true);
-  });
-
   const commands =
-    mission.solution && 'commands' in mission.solution ? mission.solution.commands : [];
+    mission.solution && 'commands' in mission.solution
+      ? mission.solution.commands.map((input) => ({ input }))
+      : [];
+
+  it('tem gabarito em comandos', () => {
+    expect(commands.length).toBeGreaterThan(0);
+  });
 
   if (mission.stage === 'guided') {
     it('o primeiro passo não começa resolvido', () => {
-      expect(checkTerminalStep(mission.steps, 0, initial(mission)).passed).toBe(false);
+      expect(checkGuidedStep(mission.steps, 0, shellOf(mission.initialState).state).passed).toBe(
+        false,
+      );
     });
     it('o gabarito cumpre todos os passos', () => {
-      const final = runClean(initial(mission), commands);
+      const final = runAll(mission.initialState, commands);
       mission.steps.forEach((_step, i) => {
-        expect(checkTerminalStep(mission.steps, i, final), `passo ${i}`).toMatchObject({
+        expect(checkGuidedStep(mission.steps, i, final), `passo ${String(i)}`).toMatchObject({
           passed: true,
         });
       });
     });
   } else {
-    const validators = mission.validators.filter(isTerminalValidator);
+    const validators = mission.validators.filter(isShellValidator);
+    it('todos os validadores são de terminal ou rede', () => {
+      expect(validators).toHaveLength(mission.validators.length);
+    });
     it('o estado inicial não passa', () => {
-      expect(checkTerminal(validators, initial(mission)).every((r) => r.passed)).toBe(false);
+      const initial = shellOf(mission.initialState).state;
+      expect(checkValidators(validators, initial).every((r) => r.passed)).toBe(false);
     });
     it('o gabarito passa em todos os validadores', () => {
-      const final = runClean(initial(mission), commands);
-      expect(checkTerminal(validators, final).filter((r) => !r.passed)).toEqual([]);
+      const final = runAll(mission.initialState, commands);
+      expect(checkValidators(validators, final).filter((r) => !r.passed)).toEqual([]);
     });
   }
 });

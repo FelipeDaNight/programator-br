@@ -25,8 +25,9 @@ export function explainTerminalError(
   } else if (error.code === 'not_found' && GLOB_CHARS.test(params.path ?? '')) {
     lines.push(text('_hint.globNoMatch'));
   } else {
-    const specific = error.command === undefined ? null : text(`${error.code}.${error.command}`);
-    lines.push(specific ?? text(error.code));
+    const byReason = params.reason === undefined ? null : text(`${error.code}.${params.reason}`);
+    const byCommand = error.command === undefined ? null : text(`${error.code}.${error.command}`);
+    lines.push(byReason ?? byCommand ?? text(error.code));
     if (params.caseMatch !== undefined) lines.push(text('_hint.caseMatch'));
     if (params.suggestion !== undefined) lines.push(text('_hint.suggestion'));
   }

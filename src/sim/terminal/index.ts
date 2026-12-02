@@ -10,6 +10,7 @@ export {
   TERMINAL_ERROR_CODES,
   type HistoryEntry,
   type OutputLine,
+  type ShellNetwork,
   type ShellState,
   type TerminalError,
   type TerminalErrorCode,

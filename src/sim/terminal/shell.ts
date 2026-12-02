@@ -4,7 +4,7 @@ import { expandGlob, hasGlob } from './glob';
 import { lex, wordText, type Word } from './lexer';
 import { resolvePath } from './path';
 import { closestName, WINDOWS_EQUIVALENTS } from './suggest';
-import type { HistoryEntry, OutputLine, ShellState } from './types';
+import type { HistoryEntry, OutputLine, ShellNetwork, ShellState } from './types';
 import { fromTree, isDir, type FsTreeInput } from './vfs';
 
 export interface ShellOptions {
@@ -13,9 +13,17 @@ export interface ShellOptions {
   user: string;
   host?: string;
   home?: string;
+  network?: ShellNetwork;
 }
 
-export function createShell({ fs, cwd, user, host = 'pc-ti', home }: ShellOptions): ShellState {
+export function createShell({
+  fs,
+  cwd,
+  user,
+  host = 'pc-ti',
+  home,
+  network,
+}: ShellOptions): ShellState {
   const vfs = fromTree(fs);
   const homeDir = home ?? `/home/${user}`;
   return {
@@ -26,6 +34,7 @@ export function createShell({ fs, cwd, user, host = 'pc-ti', home }: ShellOption
     host,
     home: homeDir,
     history: [],
+    network: network ?? null,
   };
 }
 
@@ -129,6 +138,7 @@ export function execute(
       exitCode,
       vfsAfter: current.vfs,
       cwdAfter: current.cwd,
+      networkAfter: current.network,
     };
     current = { ...current, history: [...current.history, entry] };
     lastExit = exitCode;

@@ -2,10 +2,9 @@
  * Executores dos validadores de terminal. Olham o estado do sistema de
  * arquivos e o histórico interpretado do shell, nunca o texto digitado.
  */
-import type { GuidedStep, InitialState, Validator } from '@core/content/schemas';
+import type { Validator } from '@core/content/schemas';
 import {
   basename,
-  createShell,
   dirname,
   getNode,
   listDir,
@@ -28,31 +27,16 @@ export type TerminalValidator = Extract<
   Validator,
   { type: (typeof TERMINAL_VALIDATOR_TYPES)[number] }
 >;
-type FsValidator = Exclude<TerminalValidator, { type: 'command_ran' }>;
+export type FsValidator = Exclude<TerminalValidator, { type: 'command_ran' }>;
 
 export function isTerminalValidator(validator: Validator): validator is TerminalValidator {
   return (TERMINAL_VALIDATOR_TYPES as readonly string[]).includes(validator.type);
 }
 
-/** Pasta pessoal do usuário de uma missão de terminal. */
-export const homeOf = (user: string) => `/home/${user}`;
-
-/** Shell no estado inicial de uma missão de terminal. */
-export function shellFromInitialState(
-  initial: Extract<InitialState, { kind: 'terminal' }>,
-): ShellState {
-  return createShell({
-    fs: initial.fs,
-    cwd: initial.cwd,
-    user: initial.user,
-    home: homeOf(initial.user),
-  });
-}
-
 const kindWord = (type: 'file' | 'dir') => (type === 'dir' ? 'a pasta' : 'o arquivo');
 const kindNoun = (type: 'file' | 'dir') => (type === 'dir' ? 'uma pasta' : 'um arquivo');
 
-function checkFs(v: FsValidator, vfs: Vfs, home: string): ValidatorResult {
+export function checkFs(v: FsValidator, vfs: Vfs, home: string): ValidatorResult {
   const tilde = (path: string) => withTilde(path, home);
   const custom = (params: Record<string, string | number>) =>
     v.message === undefined ? null : interpolate(v.message, params);
@@ -116,9 +100,10 @@ function checkFs(v: FsValidator, vfs: Vfs, home: string): ValidatorResult {
   }
 }
 
-function checkCommandRan(
+export function checkCommandRan(
   v: Extract<TerminalValidator, { type: 'command_ran' }>,
-  others: readonly FsValidator[],
+  /** Os demais validadores, avaliados no estado logo depois de cada execução. */
+  othersPass: (snapshot: ShellState) => boolean,
   state: ShellState,
 ): ValidatorResult {
   const shown = v.target ? `${v.command} ${withTilde(v.target, state.home)}` : v.command;
@@ -129,7 +114,9 @@ function checkCommandRan(
       (v.target === undefined || h.targets.includes(v.target)),
   );
   const ok = v.afterOthers
-    ? runs.some((h) => others.every((o) => checkFs(o, h.vfsAfter, state.home).passed))
+    ? runs.some((h) =>
+        othersPass({ ...state, vfs: h.vfsAfter, cwd: h.cwdAfter, network: h.networkAfter }),
+      )
     : runs.length > 0;
   if (ok) return pass(v.concept);
   if (runs.length > 0) {
@@ -144,48 +131,4 @@ function checkCommandRan(
       : interpolate(v.message, { command: shown }),
     v.concept,
   );
-}
-
-/**
- * Avalia uma lista de validadores de terminal. `afterOthers` em `command_ran`
- * se refere aos demais validadores de arquivos desta mesma lista.
- */
-export function checkTerminal(
-  validators: readonly TerminalValidator[],
-  state: ShellState,
-): ValidatorResult[] {
-  const fsValidators = validators.filter((v): v is FsValidator => v.type !== 'command_ran');
-  return validators.map((v) =>
-    v.type === 'command_ran'
-      ? checkCommandRan(v, fsValidators, state)
-      : checkFs(v, state.vfs, state.home),
-  );
-}
-
-/**
- * Avalia o passo `index` de uma missão guiada. Os passos anteriores contam
- * como "os demais" para `afterOthers`. Um erro comum detectado reprova o passo
- * com o feedback específico dele, mesmo que o validador principal passe
- * (ex.: os .log foram para `logs`, mas o `notas.txt` foi junto).
- */
-export function checkTerminalStep(
-  steps: readonly GuidedStep[],
-  index: number,
-  state: ShellState,
-): ValidatorResult {
-  const step = steps[index];
-  if (!step || !isTerminalValidator(step.validator)) {
-    return fail('Este passo não é de terminal.');
-  }
-  for (const mistake of step.commonMistakes) {
-    if (!isTerminalValidator(mistake.detector)) continue;
-    if (checkTerminal([mistake.detector], state)[0]?.passed) {
-      return fail(mistake.message, step.validator.concept);
-    }
-  }
-  const validators = steps
-    .slice(0, index + 1)
-    .map((s) => s.validator)
-    .filter(isTerminalValidator);
-  return checkTerminal(validators, state).at(-1) ?? fail('Passo inválido.');
 }

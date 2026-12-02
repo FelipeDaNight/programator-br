@@ -1,7 +1,8 @@
 import type { GuidedStep } from '@core/content/schemas';
 import { createShell, execute, type ShellState } from '@sim/terminal';
 import { describe, expect, it } from 'vitest';
-import { checkTerminal, checkTerminalStep, type TerminalValidator } from './terminal';
+import { checkGuidedStep, checkValidators } from './shell';
+import type { TerminalValidator } from './terminal';
 
 const HOME = '/home/estagiario';
 
@@ -29,7 +30,7 @@ const listed: TerminalValidator = {
   afterOthers: true,
 };
 
-const check = (v: TerminalValidator, state: ShellState) => checkTerminal([v], state)[0];
+const check = (v: TerminalValidator, state: ShellState) => checkValidators([v], state)[0];
 
 describe('fs_exists', () => {
   it('passa com o tipo certo', () => {
@@ -88,11 +89,11 @@ describe('command_ran', () => {
 
   it('afterOthers: o ls precisa vir depois do resto estar certo', () => {
     const all = [logsDir, twoLogs, listed];
-    const early = checkTerminal(all, run('mkdir logs', 'ls logs', 'mv *.log logs'));
+    const early = checkValidators(all, run('mkdir logs', 'ls logs', 'mv *.log logs'));
     expect(early.map((r) => r.passed)).toEqual([true, true, false]);
     expect(early[2]?.message).toContain('antes de terminar o resto');
 
-    const late = checkTerminal(all, run('mkdir logs', 'mv *.log logs', 'ls logs'));
+    const late = checkValidators(all, run('mkdir logs', 'mv *.log logs', 'ls logs'));
     expect(late.every((r) => r.passed)).toBe(true);
   });
 });
@@ -117,12 +118,12 @@ describe('passo de missão guiada', () => {
 
   it('erro comum substitui o feedback genérico', () => {
     const state = run('mkdir logs', 'mv * logs');
-    expect(checkTerminalStep(steps, 1, state).message).toBe('notas.txt não é log.');
+    expect(checkGuidedStep(steps, 1, state).message).toBe('notas.txt não é log.');
   });
 
   it('afterOthers usa os passos anteriores', () => {
-    expect(checkTerminalStep(steps, 2, run('mkdir logs', 'ls logs')).passed).toBe(false);
-    expect(checkTerminalStep(steps, 2, run('mkdir logs', 'mv *.log logs', 'ls logs')).passed).toBe(
+    expect(checkGuidedStep(steps, 2, run('mkdir logs', 'ls logs')).passed).toBe(false);
+    expect(checkGuidedStep(steps, 2, run('mkdir logs', 'mv *.log logs', 'ls logs')).passed).toBe(
       true,
     );
   });

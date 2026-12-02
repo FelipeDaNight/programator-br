@@ -29,7 +29,8 @@ export interface RawContent {
   npcs: Record<string, unknown>;
   balance: { file: string; data: unknown };
   ranks: { file: string; data: unknown };
-  terminalErrors: { file: string; data: unknown };
+  /** content/errors/*.json: explicações dos erros, juntadas num só mapa. */
+  errors: Record<string, unknown>;
 }
 
 export interface GameContent {
@@ -40,10 +41,11 @@ export interface GameContent {
   npcs: ReadonlyMap<string, Npc>;
   ranks: readonly Rank[];
   balance: Balance;
-  terminalErrors: ErrorExplanations;
+  /** Código do erro (ou `código.variação`, ou `_hint.*`) → explicação em português. */
+  errorExplanations: ErrorExplanations;
 }
 
-/** Chaves extras obrigatórias em content/errors/terminal.json, além de um texto por código. */
+/** Chaves extras obrigatórias em content/errors, além de um texto por código de erro. */
 export const TERMINAL_HINT_KEYS = [
   '_hint.caseMatch',
   '_hint.suggestion',
@@ -144,6 +146,32 @@ function parseSingle<T>(
   return null;
 }
 
+/** Junta os arquivos de explicação de erros, sem chaves repetidas, e exige uma por código. */
+function mergeErrorFiles(
+  files: Record<string, unknown>,
+  issues: ContentIssue[],
+): ErrorExplanations {
+  const merged: Record<string, string> = {};
+  const origin = new Map<string, string>();
+  for (const [file, data] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
+    const parsed = parseSingle({ file, data }, errorExplanationsSchema, issues);
+    if (!parsed) continue;
+    for (const [key, text] of Object.entries(parsed)) {
+      const first = origin.get(key);
+      if (first)
+        issues.push({ file, message: `Explicação "${key}" repetida (também em ${first}).` });
+      origin.set(key, file);
+      merged[key] = text;
+    }
+  }
+  for (const key of [...TERMINAL_ERROR_CODES, ...TERMINAL_HINT_KEYS]) {
+    if (!(key in merged)) {
+      issues.push({ file: 'content/errors', message: `Falta a explicação para "${key}".` });
+    }
+  }
+  return merged;
+}
+
 /** Valida todo o conteúdo: schemas, referências cruzadas e ordem de ensino dos conceitos. */
 export function validateContent(raw: RawContent): ContentResult {
   const issues: ContentIssue[] = [];
@@ -153,18 +181,7 @@ export function validateContent(raw: RawContent): ContentResult {
   const npcs = parseCollection(raw.npcs, npcSchema, 'NPC', issues);
   const balance = parseSingle(raw.balance, balanceSchema, issues);
   const ranks = parseSingle(raw.ranks, ranksSchema, issues);
-  const terminalErrors = parseSingle(raw.terminalErrors, errorExplanationsSchema, issues);
-
-  if (terminalErrors) {
-    for (const key of [...TERMINAL_ERROR_CODES, ...TERMINAL_HINT_KEYS]) {
-      if (!(key in terminalErrors)) {
-        issues.push({
-          file: raw.terminalErrors.file,
-          message: `Falta a explicação para "${key}".`,
-        });
-      }
-    }
-  }
+  const errorExplanations = mergeErrorFiles(raw.errors, issues);
 
   if (ranks) {
     const seen = new Set<string>();
@@ -241,7 +258,7 @@ export function validateContent(raw: RawContent): ContentResult {
     }
   }
 
-  if (issues.length > 0 || !balance || !ranks || !terminalErrors) {
+  if (issues.length > 0 || !balance || !ranks) {
     return { ok: false, issues };
   }
 
@@ -255,7 +272,7 @@ export function validateContent(raw: RawContent): ContentResult {
       npcs: new Map([...npcs].map(([id, { item }]) => [id, item])),
       ranks,
       balance,
-      terminalErrors,
+      errorExplanations,
     },
   };
 }

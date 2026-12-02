@@ -13,7 +13,7 @@ export interface CommandResult {
   lines: OutputLine[];
   exitCode: number;
   /** Partes do estado que mudaram (vfs, cwd...). */
-  state?: Partial<Pick<ShellState, 'vfs' | 'cwd' | 'previousCwd'>>;
+  state?: Partial<Pick<ShellState, 'vfs' | 'cwd' | 'previousCwd' | 'network'>>;
   /** Caminhos absolutos em que o comando atuou. */
   targets?: string[];
   /** Pede para a interface limpar a tela. */

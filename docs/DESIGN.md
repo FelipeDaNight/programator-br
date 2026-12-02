@@ -131,6 +131,24 @@ exploring → entering_focus → focused(taskType, missionId | null) → exiting
 - Em desenvolvimento, o painel de debug (com o jogo pausado) tem um **Terminal de teste**: terminal
   livre ou o estado inicial de qualquer missão de terminal, com os validadores ao vivo e o gabarito.
 
+### Rede (Etapa 4)
+
+- `src/sim/network/`: IPv4 como inteiros, hosts com interfaces em **segmentos** (um segmento é
+  um switch). A rota segue o Linux: rede conectada mais específica, senão o gateway padrão (que
+  precisa estar numa rede conectada). O pacote anda salto a salto (ARP no segmento, roteador
+  repassa, PC/servidor não), e o `ping` exige **ida e volta**.
+- Comandos (só nas missões de rede): `ip addr show|add|del`, `ip route show|add|replace|del`
+  (só a rota `default`), `ping [-c N]`. Abreviações do iproute2 valem (`ip a`, `ip r`).
+- Mensagens reais: `connect: Network is unreachable`, `Destination Host Unreachable`,
+  `Error: Nexthop has invalid gateway.`, `RTNETLINK answers: File exists`. Endereço sem máscara
+  vira /32, como no Linux (erro clássico, detectado como quase acerto).
+- `ping` envia 4 pacotes e para (no Linux real, continua até Ctrl+C; o `ajuda` avisa). Tempo
+  de resposta determinístico; TTL cai 1 por roteador.
+- Simplificações: sem DNS, sem conflito de IP, sem rotas estáticas além da default; o gateway
+  configurado não é apagado quando o endereço que o tornava alcançável é removido.
+- Explicações dos erros em `content/errors/network.json`. A chave `código.reason` escolhe a
+  variação (ex.: `host_unreachable.gateway`).
+
 ## Python
 
 - Pyodide num Web Worker, carregado sob demanda na primeira abertura do editor.
@@ -186,6 +204,18 @@ Na prática guiada, `commonMistakes[].detector` é um validador que, quando **pa
 erro descrito. O erro comum **reprova o passo** mesmo que o validador principal passe (ex.: os
 `.log` foram para `logs`, mas o `notas.txt` foi junto).
 
+Validadores de rede:
+
+- `net_iface_in_subnet`: IP **e máscara** da rede pedida (192.168.1.70/30 não está "na rede
+  192.168.1.0/24"); quase acerto: IP certo com máscara errada.
+- `net_default_gateway`: o gateway padrão configurado.
+- `net_ping`: o ping funciona agora (simulado) **e** o jogador testou com um `ping` bem-sucedido
+  (testar faz parte do ofício). Se a rede já funciona mas falta testar, o feedback pede o ping.
+  Sem mensagem no conteúdo, explica a causa da falha.
+- Num **chamado**, o defeito costuma vir no estado inicial; por isso a `message` do conteúdo
+  vence o diagnóstico automático, que entregaria a resposta. Descobrir a causa é o desafio; as
+  dicas existem para isso.
+
 Validadores de sistema de arquivos detectam quase-acertos automaticamente: maiúsculas diferentes
 ("Encontrei “Logs”, mas o nome pedido é “logs”"), lugar errado ("está em ~/docs, mas deveria
 estar em ~"), tipo errado (arquivo em vez de pasta). Sem quase-acerto, vale a mensagem do JSON
@@ -196,7 +226,9 @@ da missão (interpolação `{got}`, `{expected}`, `{path}`) ou uma padrão em po
 Missões guiadas e chamados podem ter `solution` (`commands` ou `code`), que nunca aparece para o
 jogador. Testes automáticos garantem, para toda missão de terminal: o estado inicial **não**
 passa; o gabarito passa em todos os validadores/passos sem gerar erro; o roteiro de cada
-demonstração roda sem erro. Rede e Python ganham o mesmo teste nas etapas 4 e 5.
+demonstração roda como o roteiro diz: um comando da demonstração só pode falhar se estiver
+marcado com `"expectFailure": true` (a Rita erra de propósito para mostrar a correção). Vale
+para terminal e rede; Python ganha o mesmo teste na Etapa 5.
 
 ## XP e progressão
 
@@ -221,7 +253,7 @@ content/
   npcs/<id>.json               nome, cargo, setor, avatar (iniciais + cor)
   concepts/<id>.json           uma página do Manual do Técnico por conceito
   missions/<trilha>/<id>.json  uma missão; o nome do arquivo é igual ao id
-  errors/terminal.json         explicação em português de cada erro do terminal
+  errors/<área>.json           explicação em português de cada erro (terminal, rede...)
 ```
 
 `npm run validate:content` (também no `prebuild` e no `npm run check`) valida schemas,
@@ -249,7 +281,7 @@ chamados de Estagiário.
 1. Base do projeto ✅
 2. Modelo de conteúdo (schemas, grafo de conceitos, balanceamento, progressão, save, stores) ✅
 3. Simulador de terminal ✅
-4. Simulador de rede
+4. Simulador de rede ✅
 5. Python no worker
 6. Mundo em primeira pessoa ✅ (feita antes da 3, a pedido)
 7. Sistema de foco

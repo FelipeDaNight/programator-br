@@ -398,6 +398,7 @@ kbd {
 }
 
 .terminal-line {
+  min-height: 1.45em;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -544,4 +545,33 @@ kbd {
   border-radius: 3px;
   background: rgb(255 255 255 / 8%);
   font-family: 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
+}
+
+.playground-network {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.playground-network h3 {
+  margin: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+}
+
+.playground-network > div {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 4%);
+}
+
+.playground-network .playground-here {
+  outline: 1px solid #4ade80;
+}
+
+.playground-network small {
+  color: #9ca3af;
 }

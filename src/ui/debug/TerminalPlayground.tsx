@@ -2,15 +2,18 @@ import type { Mission } from '@core/content/schemas';
 import type { GameContent } from '@core/content/validateContent';
 import { explainTerminalError } from '@core/terminalErrors';
 import {
-  checkTerminal,
-  checkTerminalStep,
-  isTerminalValidator,
-  shellFromInitialState,
-} from '@core/validators/terminal';
+  checkGuidedStep,
+  checkValidators,
+  createMissionShell,
+  isShellState,
+  isShellValidator,
+} from '@core/validators/shell';
 import type { ValidatorResult } from '@core/validators/types';
+import { formatCidr, formatIp } from '@sim/network';
 import {
   createShell,
   createTerminalSession,
+  type ShellNetwork,
   type ShellState,
   type TerminalSession,
 } from '@sim/terminal';
@@ -39,11 +42,12 @@ function sandboxShell(): ShellState {
   });
 }
 
-type TerminalMission = Mission & { initialState: { kind: 'terminal' } };
+type ShellMission = Mission & { initialState: { kind: 'terminal' | 'network' } };
 
 /**
  * Terminal de teste (só em desenvolvimento): abre o terminal livre ou o
- * estado inicial de uma missão de terminal e mostra os validadores ao vivo.
+ * estado inicial de uma missão de terminal ou de rede e mostra os validadores
+ * ao vivo (e, na rede, a configuração de cada equipamento).
  */
 export function TerminalPlayground({
   content,
@@ -52,23 +56,24 @@ export function TerminalPlayground({
   content: GameContent;
   onClose: () => void;
 }) {
-  const missions = content.missions.filter(
-    (m): m is TerminalMission => m.initialState.kind === 'terminal',
-  );
+  const missions = content.missions.filter((m): m is ShellMission => isShellState(m.initialState));
   const [selected, setSelected] = useState(SANDBOX);
   const [resets, setResets] = useState(0);
   const mission = missions.find((m) => m.id === selected) ?? null;
 
   const session = useMemo(
-    () =>
-      createTerminalSession(mission ? shellFromInitialState(mission.initialState) : sandboxShell()),
+    () => {
+      if (!mission) return createTerminalSession(sandboxShell());
+      const { state, registry } = createMissionShell(mission.initialState);
+      return createTerminalSession(state, registry);
+    },
     // `resets` recria a sessão do zero.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mission, resets],
   );
   const explain = useMemo(
     () => (error: Parameters<typeof explainTerminalError>[0]) =>
-      explainTerminalError(error, content.terminalErrors),
+      explainTerminalError(error, content.errorExplanations),
     [content],
   );
 
@@ -110,13 +115,7 @@ export function TerminalPlayground({
   );
 }
 
-function MissionStatus({
-  mission,
-  session,
-}: {
-  mission: TerminalMission;
-  session: TerminalSession;
-}) {
+function MissionStatus({ mission, session }: { mission: ShellMission; session: TerminalSession }) {
   const state = useSyncExternalStore(session.subscribe, session.getState);
   const solution =
     mission.stage !== 'demo' && mission.solution && 'commands' in mission.solution
@@ -147,7 +146,7 @@ function MissionStatus({
             <Check
               key={step.id}
               label={step.instruction}
-              result={checkTerminalStep(mission.steps, i, state)}
+              result={checkGuidedStep(mission.steps, i, state)}
             />
           ))}
         </ol>
@@ -155,11 +154,13 @@ function MissionStatus({
 
       {mission.stage === 'challenge' && (
         <ol className="playground-checks">
-          {checkTerminal(mission.validators.filter(isTerminalValidator), state).map((r, i) => (
+          {checkValidators(mission.validators.filter(isShellValidator), state).map((r, i) => (
             <Check key={i} label={`Validador ${String(i + 1)}`} result={r} />
           ))}
         </ol>
       )}
+
+      {state.network && <NetworkStatus network={state.network} />}
 
       {solution && (
         <details>
@@ -181,5 +182,30 @@ function Check({ label, result }: { label: string; result: ValidatorResult }) {
         </small>
       )}
     </li>
+  );
+}
+
+function NetworkStatus({ network }: { network: ShellNetwork }) {
+  return (
+    <section className="playground-network">
+      <h3>Rede</h3>
+      {network.state.hosts.map((host) => (
+        <div
+          key={host.id}
+          className={host.id === network.sessionHost ? 'playground-here' : undefined}
+        >
+          <strong>{host.name}</strong>
+          {host.id === network.sessionHost && <small> (você está aqui)</small>}
+          {host.interfaces.map((iface) => (
+            <div key={iface.name}>
+              <code>{iface.name}</code>{' '}
+              {iface.addresses.length > 0 ? iface.addresses.map(formatCidr).join(', ') : 'sem IP'}{' '}
+              <small>[{iface.segment}]</small>
+            </div>
+          ))}
+          {host.gateway !== null && <div>gateway {formatIp(host.gateway)}</div>}
+        </div>
+      ))}
+    </section>
   );
 }
