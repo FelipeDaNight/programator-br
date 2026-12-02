@@ -1,0 +1,202 @@
+import { z } from 'zod';
+import { checkConceptOrder, findPrerequisiteCycle } from './conceptGraph';
+import {
+  balanceSchema,
+  conceptSchema,
+  missionSchema,
+  npcSchema,
+  ranksSchema,
+  type Balance,
+  type Concept,
+  type InitialState,
+  type Mission,
+  type Track,
+  type Npc,
+  type Rank,
+} from './schemas';
+
+z.config(z.locales.ptBR());
+
+/** Arquivos brutos de /content, indexados pelo caminho (ex.: content/missions/terminal/x.json). */
+export interface RawContent {
+  missions: Record<string, unknown>;
+  concepts: Record<string, unknown>;
+  npcs: Record<string, unknown>;
+  balance: { file: string; data: unknown };
+  ranks: { file: string; data: unknown };
+}
+
+export interface GameContent {
+  /** Em ordem estável (por id). */
+  missions: readonly Mission[];
+  missionsById: ReadonlyMap<string, Mission>;
+  concepts: ReadonlyMap<string, Concept>;
+  npcs: ReadonlyMap<string, Npc>;
+  ranks: readonly Rank[];
+  balance: Balance;
+}
+
+export interface ContentIssue {
+  file: string;
+  message: string;
+}
+
+export type ContentResult =
+  { ok: true; content: GameContent } | { ok: false; issues: ContentIssue[] };
+
+/** Tipo de estado inicial esperado por trilha (trilhas futuras ainda sem estado definido). */
+const STATE_KIND_BY_TRACK: Partial<Record<Track, InitialState['kind']>> = {
+  terminal: 'terminal',
+  python: 'python',
+  network: 'network',
+};
+
+function formatZodError(error: z.ZodError): string[] {
+  return error.issues.map((issue) => {
+    const path = issue.path.length > 0 ? issue.path.join('.') : '(raiz)';
+    return `${path}: ${issue.message}`;
+  });
+}
+
+function baseName(file: string): string {
+  return (file.split('/').pop() ?? file).replace(/\.json$/, '');
+}
+
+function parseCollection<T extends { id: string }>(
+  files: Record<string, unknown>,
+  schema: z.ZodType<T>,
+  kind: string,
+  issues: ContentIssue[],
+): Map<string, { item: T; file: string }> {
+  const result = new Map<string, { item: T; file: string }>();
+  for (const [file, data] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
+    const parsed = schema.safeParse(data);
+    if (!parsed.success) {
+      for (const message of formatZodError(parsed.error)) issues.push({ file, message });
+      continue;
+    }
+    const item = parsed.data;
+    if (baseName(file) !== item.id) {
+      issues.push({
+        file,
+        message: `O nome do arquivo deve ser igual ao id: renomeie para "${item.id}.json".`,
+      });
+    }
+    const existing = result.get(item.id);
+    if (existing) {
+      issues.push({
+        file,
+        message: `${kind} "${item.id}" duplicado (também em ${existing.file}).`,
+      });
+      continue;
+    }
+    result.set(item.id, { item, file });
+  }
+  return result;
+}
+
+function parseSingle<T>(
+  entry: { file: string; data: unknown },
+  schema: z.ZodType<T>,
+  issues: ContentIssue[],
+): T | null {
+  const parsed = schema.safeParse(entry.data);
+  if (parsed.success) return parsed.data;
+  for (const message of formatZodError(parsed.error)) issues.push({ file: entry.file, message });
+  return null;
+}
+
+/** Valida todo o conteúdo: schemas, referências cruzadas e ordem de ensino dos conceitos. */
+export function validateContent(raw: RawContent): ContentResult {
+  const issues: ContentIssue[] = [];
+
+  const missions = parseCollection(raw.missions, missionSchema, 'Missão', issues);
+  const concepts = parseCollection(raw.concepts, conceptSchema, 'Conceito', issues);
+  const npcs = parseCollection(raw.npcs, npcSchema, 'NPC', issues);
+  const balance = parseSingle(raw.balance, balanceSchema, issues);
+  const ranks = parseSingle(raw.ranks, ranksSchema, issues);
+
+  if (ranks) {
+    const seen = new Set<string>();
+    for (const rank of ranks) {
+      if (seen.has(rank.id)) {
+        issues.push({ file: raw.ranks.file, message: `Cargo "${rank.id}" duplicado.` });
+      }
+      seen.add(rank.id);
+    }
+  }
+  const rankIds = new Set(ranks?.map((r) => r.id));
+
+  // Referências cruzadas de cada missão.
+  for (const { item: mission, file } of missions.values()) {
+    const ref = (message: string) => issues.push({ file, message });
+
+    if (ranks && !rankIds.has(mission.minRank)) {
+      ref(`Cargo mínimo "${mission.minRank}" não existe em ranks.json.`);
+    }
+    if (!npcs.has(mission.requester)) {
+      ref(`Solicitante "${mission.requester}" não existe em content/npcs.`);
+    }
+    for (const prereq of mission.prerequisites) {
+      if (prereq === mission.id) ref('Uma missão não pode ser pré-requisito de si mesma.');
+      else if (!missions.has(prereq)) ref(`Pré-requisito "${prereq}" não existe.`);
+    }
+    for (const concept of [...mission.teaches, ...mission.requires]) {
+      if (!concepts.has(concept)) {
+        ref(`Conceito "${concept}" não tem página em content/concepts (crie ${concept}.json).`);
+      }
+    }
+    if (mission.stage === 'demo' && mission.teaches.length === 0) {
+      ref('Uma demonstração precisa ensinar pelo menos um conceito ("teaches").');
+    }
+    if (mission.stage !== 'demo' && mission.requires.length === 0) {
+      ref(
+        'Missões guiadas e chamados precisam praticar conceitos já ensinados ("requires" não pode ficar vazio).',
+      );
+    }
+    const expectedState = STATE_KIND_BY_TRACK[mission.track];
+    if (expectedState && mission.initialState.kind !== expectedState) {
+      ref(
+        `A trilha "${mission.track}" espera initialState.kind = "${expectedState}", mas recebeu "${mission.initialState.kind}".`,
+      );
+    }
+    if (mission.initialState.kind === 'network') {
+      const hostIds = mission.initialState.hosts.map((h) => h.id);
+      if (!hostIds.includes(mission.initialState.sessionHost)) {
+        ref(`sessionHost "${mission.initialState.sessionHost}" não está na lista de hosts.`);
+      }
+    }
+  }
+
+  // Ordem de ensino: só faz sentido sem ciclos.
+  const missionList = [...missions.values()].map((m) => m.item);
+  const fileOf = (id: string) => missions.get(id)?.file ?? 'content/missions';
+  const cycle = findPrerequisiteCycle(missionList);
+  if (cycle) {
+    issues.push({
+      file: fileOf(cycle[0] ?? ''),
+      message: `Ciclo de pré-requisitos: ${cycle.join(' → ')}.`,
+    });
+  } else {
+    for (const issue of checkConceptOrder(missionList)) {
+      issues.push({ file: fileOf(issue.missionId), message: issue.message });
+    }
+  }
+
+  if (issues.length > 0 || !balance || !ranks) {
+    return { ok: false, issues };
+  }
+
+  const sortedMissions = missionList.sort((a, b) => a.id.localeCompare(b.id));
+  return {
+    ok: true,
+    content: {
+      missions: sortedMissions,
+      missionsById: new Map(sortedMissions.map((m) => [m.id, m])),
+      concepts: new Map([...concepts].map(([id, { item }]) => [id, item])),
+      npcs: new Map([...npcs].map(([id, { item }]) => [id, item])),
+      ranks,
+      balance,
+    },
+  };
+}

@@ -1,0 +1,80 @@
+{
+  "id": "term-02-guided",
+  "title": "Organizar os logs",
+  "track": "terminal",
+  "stage": "guided",
+  "minRank": "estagiario",
+  "station": "workstation",
+  "requester": "rita",
+  "prerequisites": ["term-01-demo"],
+  "teaches": [],
+  "requires": ["sh.ls", "sh.mkdir", "sh.mv", "sh.glob", "sh.caminhos"],
+  "ticket": {
+    "summary": "Os logs do sistema estão espalhados",
+    "body": "Os arquivos de log estão misturados com o resto. Vamos juntos colocá-los numa pasta chamada `logs` e conferir o resultado."
+  },
+  "lesson": "Mesmo caminho da demonstração: criar a pasta, mover com curinga e listar.\nUse `ls` sempre que quiser conferir onde as coisas estão.",
+  "xp": 40,
+  "initialState": {
+    "kind": "terminal",
+    "user": "estagiario",
+    "cwd": "/home/estagiario",
+    "fs": {
+      "home": {
+        "estagiario": {
+          "app.log": "INFO iniciado",
+          "erro.log": "ERROR falha",
+          "acesso.log": "GET /",
+          "notas.txt": "lembretes"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "criar-pasta",
+      "instruction": "Crie a pasta `logs` na sua pasta pessoal.",
+      "validator": {
+        "type": "fs_exists",
+        "path": "/home/estagiario/logs",
+        "nodeType": "dir",
+        "concept": "sh.mkdir"
+      },
+      "hint": "Use `mkdir` seguido do nome da pasta, tudo em minúsculas."
+    },
+    {
+      "id": "mover-logs",
+      "instruction": "Mova todos os arquivos `.log` para dentro de `logs`.",
+      "validator": {
+        "type": "fs_glob_count",
+        "pattern": "/home/estagiario/logs/*.log",
+        "equals": 3,
+        "concept": "sh.glob",
+        "message": "Encontrei {got} arquivos .log dentro de logs; eram esperados {expected}."
+      },
+      "hint": "Com `mv *.log logs/` você move todos de uma vez.",
+      "commonMistakes": [
+        {
+          "detector": {
+            "type": "fs_exists",
+            "path": "/home/estagiario/logs/notas.txt",
+            "nodeType": "file"
+          },
+          "message": "O `notas.txt` foi parar dentro de logs. Ele não é um log: mova-o de volta com `mv logs/notas.txt .`"
+        }
+      ]
+    },
+    {
+      "id": "listar",
+      "instruction": "Liste o conteúdo da pasta `logs` para conferir.",
+      "validator": {
+        "type": "command_ran",
+        "command": "ls",
+        "target": "/home/estagiario/logs",
+        "afterOthers": true,
+        "concept": "sh.ls"
+      },
+      "hint": "`ls logs` lista a pasta sem você precisar entrar nela."
+    }
+  ]
+}

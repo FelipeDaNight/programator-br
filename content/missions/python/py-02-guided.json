@@ -1,0 +1,99 @@
+{
+  "id": "py-02-guided",
+  "title": "Média das notas do treinamento",
+  "track": "python",
+  "stage": "guided",
+  "minRank": "estagiario",
+  "station": "workstation",
+  "requester": "rita",
+  "prerequisites": ["py-01-demo"],
+  "teaches": [],
+  "requires": ["py.funcao", "py.for", "py.variavel", "py.return", "py.len", "py.divisao"],
+  "ticket": {
+    "summary": "Média das notas do treinamento interno",
+    "body": "O RH precisa da média das notas do treinamento de segurança. Metade da função já está pronta; vamos completar juntos."
+  },
+  "lesson": "A função já soma as notas no `total`.\nFalta dividir pela quantidade de notas (com `len`) e devolver o resultado.",
+  "xp": 40,
+  "initialState": {
+    "kind": "python",
+    "starterCode": "def calcular_media(notas):\n    total = 0\n    for nota in notas:\n        total = total + nota\n    # complete aqui: divida o total pela quantidade de notas\n    media = 0\n    return media\n"
+  },
+  "steps": [
+    {
+      "id": "usar-len",
+      "instruction": "Use `len(notas)` para contar quantas notas existem.",
+      "validator": {
+        "type": "python_ast",
+        "function": "calcular_media",
+        "must": [
+          {
+            "call": "len"
+          }
+        ],
+        "concept": "py.len"
+      },
+      "hint": "Troque o `0` de `media = 0` por uma conta que use `len(notas)`."
+    },
+    {
+      "id": "dividir",
+      "instruction": "Calcule a média: o total dividido pela quantidade de notas.",
+      "validator": {
+        "type": "python_tests",
+        "function": "calcular_media",
+        "cases": [
+          {
+            "args": [[7, 8, 9]],
+            "expected": 8,
+            "tolerance": 0.001
+          }
+        ],
+        "concept": "py.divisao",
+        "message": "Com as notas [7, 8, 9] sua função retornou {got}; a média é {expected}."
+      },
+      "hint": "`media = total / len(notas)`.",
+      "commonMistakes": [
+        {
+          "detector": {
+            "type": "python_tests",
+            "function": "calcular_media",
+            "cases": [
+              {
+                "args": [[7, 8, 9]],
+                "expected": 24
+              }
+            ]
+          },
+          "message": "Sua função devolveu a soma (24), não a média. Falta dividir pela quantidade de notas."
+        }
+      ]
+    },
+    {
+      "id": "testar",
+      "instruction": "Confira se funciona com outras listas de notas.",
+      "validator": {
+        "type": "python_tests",
+        "function": "calcular_media",
+        "cases": [
+          {
+            "args": [[10]],
+            "expected": 10,
+            "tolerance": 0.001
+          },
+          {
+            "args": [[5.5, 6.5]],
+            "expected": 6,
+            "tolerance": 0.001
+          },
+          {
+            "args": [[0, 10, 5, 5]],
+            "expected": 5,
+            "tolerance": 0.001
+          }
+        ],
+        "concept": "py.return"
+      },
+      "hint": "Se o passo anterior passou, este também deve passar. Confira se o `return` está fora do `for`."
+    }
+  ]
+}

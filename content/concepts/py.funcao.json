@@ -1,0 +1,19 @@
+{
+  "id": "py.funcao",
+  "title": "Funções (def)",
+  "summary": "Uma função é um bloco de código com nome, que você pode usar várias vezes.\nCria-se com `def nome(parametros):` e o corpo fica indentado (4 espaços).",
+  "example": {
+    "code": "def saudar(nome):\n    return 'Olá, ' + nome\n\nsaudar('Rita')",
+    "explanation": "Define a função saudar e depois a chama com 'Rita'."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Esquecer os dois-pontos no fim da linha do `def`.",
+      "fix": "Toda linha que abre bloco termina com `:`."
+    },
+    {
+      "mistake": "Não indentar o corpo da função.",
+      "fix": "O corpo precisa de 4 espaços a mais que o `def`."
+    }
+  ]
+}

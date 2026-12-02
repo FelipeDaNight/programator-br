@@ -1,0 +1,15 @@
+{
+  "id": "sh.terminal",
+  "title": "O terminal",
+  "summary": "O terminal é uma janela onde você conversa com o computador digitando comandos.\nCada comando é uma palavra seguida de argumentos, e o Enter executa.\nDigite `ajuda` para ver os comandos disponíveis.",
+  "example": {
+    "code": "ajuda",
+    "explanation": "Lista os comandos que você pode usar."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Digitar o comando com espaço no meio (`mk dir`).",
+      "fix": "O nome do comando é uma palavra só: `mkdir`."
+    }
+  ]
+}

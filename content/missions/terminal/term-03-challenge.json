@@ -1,0 +1,77 @@
+{
+  "id": "term-03-challenge",
+  "title": "Relatórios do Financeiro",
+  "track": "terminal",
+  "stage": "challenge",
+  "minRank": "estagiario",
+  "station": "workstation",
+  "requester": "carlos",
+  "prerequisites": ["term-02-guided"],
+  "teaches": [],
+  "requires": ["sh.cd", "sh.ls", "sh.mkdir", "sh.mv", "sh.glob", "sh.caminhos"],
+  "ticket": {
+    "summary": "Minhas planilhas .csv estão uma bagunça",
+    "body": "Oi, aqui é o Carlos do Financeiro. Na pasta compartilhada `financeiro` estão as planilhas .csv misturadas com outras coisas. Pode colocar as planilhas numa pasta `relatorios` dentro de `financeiro`? Não mexa nos outros arquivos. Depois me confirma o que ficou lá dentro."
+  },
+  "xp": 60,
+  "initialState": {
+    "kind": "terminal",
+    "user": "estagiario",
+    "cwd": "/home/estagiario",
+    "fs": {
+      "home": {
+        "estagiario": {
+          "compartilhado": {
+            "financeiro": {
+              "janeiro.csv": "mes;total",
+              "fevereiro.csv": "mes;total",
+              "marco.csv": "mes;total",
+              "logo.png": "PNG",
+              "leia-me.txt": "Pasta do Financeiro"
+            }
+          }
+        }
+      }
+    }
+  },
+  "validators": [
+    {
+      "type": "fs_exists",
+      "path": "/home/estagiario/compartilhado/financeiro/relatorios",
+      "nodeType": "dir",
+      "concept": "sh.mkdir"
+    },
+    {
+      "type": "fs_glob_count",
+      "pattern": "/home/estagiario/compartilhado/financeiro/relatorios/*.csv",
+      "equals": 3,
+      "concept": "sh.glob",
+      "message": "A pasta relatorios tem {got} planilhas; o Carlos tem {expected}."
+    },
+    {
+      "type": "fs_exists",
+      "path": "/home/estagiario/compartilhado/financeiro/logo.png",
+      "nodeType": "file",
+      "message": "O logo.png saiu do lugar. O Carlos pediu para não mexer nos outros arquivos."
+    },
+    {
+      "type": "fs_exists",
+      "path": "/home/estagiario/compartilhado/financeiro/leia-me.txt",
+      "nodeType": "file",
+      "message": "O leia-me.txt saiu do lugar. O Carlos pediu para não mexer nos outros arquivos."
+    },
+    {
+      "type": "command_ran",
+      "command": "ls",
+      "target": "/home/estagiario/compartilhado/financeiro/relatorios",
+      "afterOthers": true,
+      "concept": "sh.ls",
+      "message": "Falta conferir: liste a pasta relatorios para confirmar ao Carlos o que ficou lá."
+    }
+  ],
+  "hints": [
+    "Primeiro descubra onde está a pasta financeiro: use `ls` e `cd`.",
+    "Dentro de financeiro: crie `relatorios` e mova só os arquivos que terminam em .csv.",
+    "`cd compartilhado/financeiro`, depois `mkdir relatorios`, `mv *.csv relatorios/` e `ls relatorios`."
+  ]
+}

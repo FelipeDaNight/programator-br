@@ -1,0 +1,15 @@
+{
+  "id": "sh.ls",
+  "title": "ls: listar arquivos",
+  "summary": "`ls` mostra o que existe dentro de uma pasta.\nSem argumento, lista a pasta atual; com um caminho, lista aquela pasta.",
+  "example": {
+    "code": "ls\nls logs",
+    "explanation": "O primeiro lista a pasta atual; o segundo, a pasta logs."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Achar que `ls` mostra o conteúdo de um arquivo.",
+      "fix": "Para ler um arquivo use `cat arquivo.txt`."
+    }
+  ]
+}

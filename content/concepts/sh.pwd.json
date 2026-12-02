@@ -1,0 +1,10 @@
+{
+  "id": "sh.pwd",
+  "title": "pwd: onde estou?",
+  "summary": "`pwd` (print working directory) mostra a pasta em que você está agora.\nTodo comando com caminho relativo parte dessa pasta.",
+  "example": {
+    "code": "pwd\n/home/estagiario",
+    "explanation": "Você está na pasta pessoal do usuário estagiario."
+  },
+  "commonMistakes": []
+}

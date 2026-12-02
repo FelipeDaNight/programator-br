@@ -1,0 +1,7 @@
+[
+  { "id": "estagiario", "title": "Estagiário", "xpRequired": 0 },
+  { "id": "junior", "title": "Júnior", "xpRequired": 200 },
+  { "id": "pleno", "title": "Pleno", "xpRequired": 600 },
+  { "id": "senior", "title": "Sênior", "xpRequired": 1400 },
+  { "id": "especialista", "title": "Especialista", "xpRequired": 3000 }
+]

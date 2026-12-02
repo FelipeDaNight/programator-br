@@ -1,0 +1,15 @@
+{
+  "id": "sh.glob",
+  "title": "Curingas: *.log",
+  "summary": "O `*` combina com qualquer sequência de caracteres no nome.\n`*.log` significa \"todos os arquivos que terminam em .log\". O terminal expande o curinga antes de rodar o comando.",
+  "example": {
+    "code": "mv *.log logs/",
+    "explanation": "Move de uma vez todos os arquivos .log da pasta atual para logs."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Escrever `*log`, sem o ponto.",
+      "fix": "`*log` também pega nomes como `backlog`; use `*.log` para pegar só a extensão .log."
+    }
+  ]
+}

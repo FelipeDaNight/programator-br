@@ -1,0 +1,10 @@
+{
+  "id": "py.parametro",
+  "title": "Parâmetros",
+  "summary": "Parâmetros são os valores que a função recebe entre parênteses.\nDentro da função, eles funcionam como variáveis.",
+  "example": {
+    "code": "def dobro(numero):\n    return numero * 2",
+    "explanation": "`numero` é o parâmetro; `dobro(5)` devolve 10."
+  },
+  "commonMistakes": []
+}

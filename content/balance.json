@@ -1,0 +1,11 @@
+{
+  "stages": {
+    "demo": { "xp": 10 },
+    "guided": { "bonusRatio": 0.3, "hintsToLoseBonus": 3 },
+    "challenge": { "bonusRatio": 0.3, "hintsToLoseBonus": 3 }
+  },
+  "stall": {
+    "secondsWithoutProgress": 60,
+    "errorsOnSameStep": 2
+  }
+}

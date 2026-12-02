@@ -1,0 +1,7 @@
+{
+  "id": "carlos",
+  "name": "Carlos Tavares",
+  "role": "Analista financeiro",
+  "department": "Financeiro",
+  "avatar": { "initials": "CT", "color": "#059669" }
+}

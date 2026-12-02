@@ -1,0 +1,15 @@
+{
+  "id": "sh.cd",
+  "title": "cd: mudar de pasta",
+  "summary": "`cd` entra em outra pasta. `cd ..` sobe um nível, e `cd` sozinho volta para a sua pasta pessoal.",
+  "example": {
+    "code": "cd logs\ncd ..",
+    "explanation": "Entra em logs e depois volta para a pasta anterior."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Usar `cd` com o nome de um arquivo.",
+      "fix": "`cd` só funciona com pastas."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "sh.caminhos",
+  "title": "Caminhos absolutos e relativos",
+  "summary": "Um caminho absoluto começa com `/` e vale de qualquer lugar: `/home/estagiario/logs`.\nUm caminho relativo parte da pasta atual: `logs` ou `../docs`.\nO Linux diferencia maiúsculas: `Logs` e `logs` são pastas diferentes.",
+  "example": {
+    "code": "ls /home/estagiario/logs\nls logs",
+    "explanation": "Os dois listam a mesma pasta se você estiver em /home/estagiario."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Criar `Logs` quando o pedido era `logs`.",
+      "fix": "Confira maiúsculas e minúsculas: para o Linux são nomes diferentes."
+    }
+  ]
+}

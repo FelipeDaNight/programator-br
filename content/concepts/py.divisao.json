@@ -1,0 +1,15 @@
+{
+  "id": "py.divisao",
+  "title": "Divisão",
+  "summary": "O operador `/` divide e sempre devolve um número com casas decimais (float).\nDividir por zero gera o erro `ZeroDivisionError`.",
+  "example": {
+    "code": "24 / 3",
+    "explanation": "Devolve 8.0."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Dividir antes de terminar de somar.",
+      "fix": "Faça a divisão depois do laço, quando o total estiver completo."
+    }
+  ]
+}

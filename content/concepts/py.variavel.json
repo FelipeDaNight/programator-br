@@ -1,0 +1,15 @@
+{
+  "id": "py.variavel",
+  "title": "Variáveis e acumuladores",
+  "summary": "Uma variável guarda um valor com um nome: `total = 0`.\nUm acumulador começa em zero e vai somando valores: `total = total + nota`.",
+  "example": {
+    "code": "total = 0\ntotal = total + 5\ntotal = total + 3",
+    "explanation": "No fim, total vale 8."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Criar o acumulador dentro do laço.",
+      "fix": "Inicie `total = 0` antes do `for`, senão ele zera a cada volta."
+    }
+  ]
+}

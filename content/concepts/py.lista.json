@@ -1,0 +1,10 @@
+{
+  "id": "py.lista",
+  "title": "Listas",
+  "summary": "Uma lista guarda vários valores em ordem, entre colchetes: `[7, 8.5, 9]`.\nUma lista pode estar vazia: `[]`.",
+  "example": {
+    "code": "notas = [7, 8.5, 9]",
+    "explanation": "Uma lista com três notas."
+  },
+  "commonMistakes": []
+}

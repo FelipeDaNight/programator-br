@@ -1,0 +1,67 @@
+{
+  "id": "py-03-challenge",
+  "title": "Média de vendas da semana",
+  "track": "python",
+  "stage": "challenge",
+  "minRank": "estagiario",
+  "station": "workstation",
+  "requester": "joana",
+  "prerequisites": ["py-02-guided"],
+  "teaches": [],
+  "requires": [
+    "py.funcao",
+    "py.parametro",
+    "py.lista",
+    "py.variavel",
+    "py.for",
+    "py.return",
+    "py.len",
+    "py.divisao"
+  ],
+  "ticket": {
+    "summary": "Preciso da média de vendas para a reunião",
+    "body": "Oi! Aqui é a Joana, do Comercial. O sistema me dá as vendas de cada dia numa lista. Preciso de uma função `media_vendas(vendas)` que devolva a média. A reunião é hoje!"
+  },
+  "xp": 60,
+  "initialState": {
+    "kind": "python",
+    "starterCode": "# Escreva aqui a função media_vendas(vendas)\n"
+  },
+  "validators": [
+    {
+      "type": "python_function_defined",
+      "function": "media_vendas",
+      "params": 1,
+      "concept": "py.funcao",
+      "message": "Não encontrei a função `media_vendas` recebendo um parâmetro."
+    },
+    {
+      "type": "python_tests",
+      "function": "media_vendas",
+      "cases": [
+        {
+          "args": [[100, 200, 300]],
+          "expected": 200,
+          "tolerance": 0.001
+        },
+        {
+          "args": [[50]],
+          "expected": 50,
+          "tolerance": 0.001
+        },
+        {
+          "args": [[10.5, 20.5]],
+          "expected": 15.5,
+          "tolerance": 0.001
+        }
+      ],
+      "concept": "py.divisao",
+      "message": "Com as vendas {args} sua função retornou {got}; a média é {expected}."
+    }
+  ],
+  "hints": [
+    "É a mesma ideia da média das notas: somar tudo e dividir pela quantidade.",
+    "Você vai precisar de um acumulador, um `for`, o `len` e um `return`.",
+    "def media_vendas(vendas):\n    total = 0\n    for venda in vendas:\n        total = total + ...\n    return total / ..."
+  ]
+}

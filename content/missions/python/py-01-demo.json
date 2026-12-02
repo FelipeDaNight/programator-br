@@ -1,0 +1,79 @@
+{
+  "id": "py-01-demo",
+  "title": "Rita calcula a temperatura média",
+  "track": "python",
+  "stage": "demo",
+  "minRank": "estagiario",
+  "station": "workstation",
+  "requester": "rita",
+  "prerequisites": [],
+  "teaches": [
+    "py.funcao",
+    "py.parametro",
+    "py.lista",
+    "py.variavel",
+    "py.for",
+    "py.return",
+    "py.len",
+    "py.divisao"
+  ],
+  "requires": [],
+  "ticket": {
+    "summary": "Conheça o Python com a Rita",
+    "body": "O sensor da sala de servidores manda uma lista de temperaturas. A Rita vai escrever uma função que calcula a média. Acompanhe linha por linha."
+  },
+  "initialState": {
+    "kind": "python",
+    "starterCode": ""
+  },
+  "script": [
+    {
+      "say": "Uma função é um bloco de código com nome. Começo com `def`, o nome e, entre parênteses, o parâmetro: a lista de temperaturas.",
+      "action": {
+        "type": "code",
+        "code": "def media_temperaturas(temperaturas):\n"
+      }
+    },
+    {
+      "say": "Preciso somar tudo. Crio um acumulador `total` começando em zero, indentado com 4 espaços.",
+      "action": {
+        "type": "code",
+        "code": "def media_temperaturas(temperaturas):\n    total = 0\n"
+      }
+    },
+    {
+      "say": "O `for` passa por cada temperatura da lista, e eu vou somando no total.",
+      "action": {
+        "type": "code",
+        "code": "def media_temperaturas(temperaturas):\n    total = 0\n    for temperatura in temperaturas:\n        total = total + temperatura\n"
+      }
+    },
+    {
+      "say": "Depois do laço (repare: fora do `for`), divido o total pela quantidade de itens. O `len` conta os itens da lista.",
+      "action": {
+        "type": "code",
+        "code": "def media_temperaturas(temperaturas):\n    total = 0\n    for temperatura in temperaturas:\n        total = total + temperatura\n    media = total / len(temperaturas)\n"
+      }
+    },
+    {
+      "say": "Por fim, `return` entrega o resultado para quem chamou a função.",
+      "action": {
+        "type": "code",
+        "code": "def media_temperaturas(temperaturas):\n    total = 0\n    for temperatura in temperaturas:\n        total = total + temperatura\n    media = total / len(temperaturas)\n    return media\n"
+      }
+    },
+    {
+      "say": "Para testar, chamo a função com uma lista e imprimo o resultado.",
+      "action": {
+        "type": "code",
+        "code": "def media_temperaturas(temperaturas):\n    total = 0\n    for temperatura in temperaturas:\n        total = total + temperatura\n    media = total / len(temperaturas)\n    return media\n\nprint(media_temperaturas([20, 24, 25]))\n"
+      }
+    },
+    {
+      "say": "Executando... (20 + 24 + 25) / 3 = 23.0. Agora você vai fazer uma parecida com as notas de um curso.",
+      "action": {
+        "type": "run_code"
+      }
+    }
+  ]
+}

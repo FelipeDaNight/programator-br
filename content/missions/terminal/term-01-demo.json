@@ -1,0 +1,98 @@
+{
+  "id": "term-01-demo",
+  "title": "Rita organiza os backups",
+  "track": "terminal",
+  "stage": "demo",
+  "minRank": "estagiario",
+  "station": "workstation",
+  "requester": "rita",
+  "prerequisites": [],
+  "teaches": [
+    "sh.terminal",
+    "sh.pwd",
+    "sh.ls",
+    "sh.cd",
+    "sh.caminhos",
+    "sh.mkdir",
+    "sh.mv",
+    "sh.glob"
+  ],
+  "requires": [],
+  "ticket": {
+    "summary": "Conheça o terminal com a Rita",
+    "body": "Bem-vindo à equipe! Antes do primeiro chamado, a Rita vai mostrar como ela organiza arquivos pelo terminal. Só acompanhe."
+  },
+  "initialState": {
+    "kind": "terminal",
+    "user": "estagiario",
+    "cwd": "/home/estagiario",
+    "fs": {
+      "home": {
+        "estagiario": {
+          "banco-jan.bak": "backup",
+          "banco-fev.bak": "backup",
+          "relatorio.txt": "Relatório anual",
+          "docs": {}
+        }
+      }
+    }
+  },
+  "script": [
+    {
+      "say": "Oi! Eu sou a Rita. Isto é o terminal: a gente digita um comando e aperta Enter. Se esquecer algum, digite `ajuda`.",
+      "action": {
+        "type": "command",
+        "input": "ajuda"
+      }
+    },
+    {
+      "say": "Primeiro: onde eu estou? O `pwd` mostra a pasta atual.",
+      "action": {
+        "type": "command",
+        "input": "pwd"
+      }
+    },
+    {
+      "say": "Agora vejo o que tem aqui com `ls`. Repare nos arquivos `.bak`: são backups soltos na pasta.",
+      "action": {
+        "type": "command",
+        "input": "ls"
+      }
+    },
+    {
+      "say": "Vou criar uma pasta para eles com `mkdir`. Escolhi `backups`, tudo minúsculo: o Linux diferencia `Backups` de `backups`.",
+      "action": {
+        "type": "command",
+        "input": "mkdir backups"
+      }
+    },
+    {
+      "say": "Agora movo todos de uma vez. O `*` é um curinga: `*.bak` quer dizer \"tudo que termina em .bak\".",
+      "action": {
+        "type": "command",
+        "input": "mv *.bak backups/"
+      }
+    },
+    {
+      "say": "Entro na pasta nova com `cd` para conferir.",
+      "action": {
+        "type": "command",
+        "input": "cd backups"
+      }
+    },
+    {
+      "say": "E listo: os dois backups estão aqui.",
+      "action": {
+        "type": "command",
+        "input": "ls"
+      }
+    },
+    {
+      "say": "Para voltar uma pasta, `cd ..`. Pronto! Agora é a sua vez de tentar com os logs.",
+      "action": {
+        "type": "command",
+        "input": "cd .."
+      }
+    }
+  ]
+}

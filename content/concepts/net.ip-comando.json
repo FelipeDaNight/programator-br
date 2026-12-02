@@ -1,0 +1,19 @@
+{
+  "id": "net.ip-comando",
+  "title": "O comando ip",
+  "summary": "`ip addr show` mostra as interfaces e seus endereços.\n`ip addr add IP/MÁSCARA dev INTERFACE` adiciona um endereço; `ip addr del` remove.\n`ip route add default via GATEWAY` define o gateway.",
+  "example": {
+    "code": "ip addr add 192.168.1.10/24 dev eth0",
+    "explanation": "Configura o IP 192.168.1.10 com máscara /24 na interface eth0."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Esquecer o `/24` no endereço.",
+      "fix": "Sempre informe a máscara junto com o IP."
+    },
+    {
+      "mistake": "Esquecer `dev eth0`.",
+      "fix": "O comando precisa saber em qual interface colocar o endereço."
+    }
+  ]
+}

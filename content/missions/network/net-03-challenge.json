@@ -1,0 +1,108 @@
+{
+  "id": "net-03-challenge",
+  "title": "O PC-07 não acessa o servidor",
+  "track": "network",
+  "stage": "challenge",
+  "minRank": "junior",
+  "station": "rack",
+  "requester": "marcos",
+  "prerequisites": ["net-02-guided"],
+  "teaches": [],
+  "requires": ["net.ip", "net.mascara", "net.ip-comando", "net.ping", "net.gateway"],
+  "ticket": {
+    "summary": "Meu computador não abre nada da rede",
+    "body": "Bom dia, é o Marcos do Administrativo. Desde que mexeram no meu PC (o PC-07) não consigo imprimir nem abrir os arquivos do servidor. Os outros PCs funcionam normalmente."
+  },
+  "xp": 80,
+  "initialState": {
+    "kind": "network",
+    "sessionHost": "pc-07",
+    "hosts": [
+      {
+        "id": "pc-07",
+        "name": "PC-07",
+        "kind": "pc",
+        "interfaces": [
+          {
+            "address": "192.168.1.70/30",
+            "name": "eth0",
+            "segment": "lan-escritorio"
+          }
+        ],
+        "gateway": "192.168.1.1"
+      },
+      {
+        "id": "srv-impressao",
+        "name": "Servidor de impressão",
+        "kind": "server",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "address": "192.168.1.20/24",
+            "segment": "lan-escritorio"
+          }
+        ],
+        "gateway": "192.168.1.1"
+      },
+      {
+        "id": "roteador",
+        "name": "Roteador",
+        "kind": "router",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "address": "192.168.1.1/24",
+            "segment": "lan-escritorio"
+          },
+          {
+            "name": "eth1",
+            "address": "10.0.0.1/24",
+            "segment": "lan-datacenter"
+          }
+        ]
+      },
+      {
+        "id": "srv-arquivos",
+        "name": "Servidor de arquivos",
+        "kind": "server",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "address": "10.0.0.10/24",
+            "segment": "lan-datacenter"
+          }
+        ],
+        "gateway": "10.0.0.1"
+      }
+    ]
+  },
+  "validators": [
+    {
+      "type": "net_iface_in_subnet",
+      "host": "pc-07",
+      "iface": "eth0",
+      "subnet": "192.168.1.0/24",
+      "concept": "net.mascara",
+      "message": "O endereço da eth0 do PC-07 ainda não está na rede 192.168.1.0/24."
+    },
+    {
+      "type": "net_ping",
+      "from": "pc-07",
+      "to": "192.168.1.20",
+      "concept": "net.ping",
+      "message": "O PC-07 ainda não alcança o servidor de impressão (192.168.1.20)."
+    },
+    {
+      "type": "net_ping",
+      "from": "pc-07",
+      "to": "10.0.0.10",
+      "concept": "net.gateway",
+      "message": "O PC-07 ainda não alcança o servidor de arquivos (10.0.0.10)."
+    }
+  ],
+  "hints": [
+    "Comece olhando a configuração atual do PC-07 e compare com a dos outros PCs do escritório (rede 192.168.1.0/24).",
+    "A máscara do PC-07 está errada. Com ela, nem o gateway fica na mesma rede.",
+    "`ip addr del 192.168.1.70/30 dev eth0`, depois `ip addr add 192.168.1.70/24 dev eth0`, e teste com `ping`."
+  ]
+}

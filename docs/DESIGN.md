@@ -135,13 +135,19 @@ missão no **fecho transitivo de pré-requisitos**. A ordem dos arquivos é irre
 Determinística, nunca por comparação de texto. Validadores são uma união discriminada (Zod), com
 um executor por tipo:
 
+- `python_function_defined`: a função existe (e, opcionalmente, quantos parâmetros tem)
 - `python_tests`: chama a função com entradas e compara o valor retornado (floats com tolerância)
-- `python_probe`: verificação pontual (função existe, aridade, tipo de retorno)
-- `python_ast`: estrutura via módulo `ast` (tem `return`, usa `len`...)
-- `fs_exists`, `fs_in_dir`, `fs_not_exists`: estado do sistema de arquivos virtual
-- `command_ran`: histórico interpretado (comando + caminho resolvido + ordem)
-- `net_ping`: o host A alcança o host B (ida e volta)
+- `python_ast`: estrutura via módulo `ast` (tem `return`, chama `len`...)
+- `fs_exists`, `fs_not_exists`, `fs_glob_count`: estado do sistema de arquivos virtual
+- `command_ran`: histórico interpretado (comando + caminho resolvido; `afterOthers` exige que
+  rode depois de os outros validadores passarem)
+- `net_ping`: o host A alcança o IP B (ida e volta)
+- `net_iface_in_subnet`, `net_default_gateway`: configuração de um host
 - `sql_result` (Fase 2+)
+
+Os tipos estão em `src/core/content/schemas.ts`; os executores entram com cada simulador.
+Na prática guiada, `commonMistakes[].detector` é um validador que, quando **passa**, indica o
+erro descrito.
 
 Validadores de sistema de arquivos detectam quase-acertos automaticamente (maiúsculas diferentes,
 diretório errado). Mensagens de falha ficam no JSON da missão, em português, com interpolação
@@ -154,7 +160,27 @@ Valores em `content/balance.json` (ajustáveis sem mexer em código):
 - **challenge** e **guided**: XP = base + bônus (30% da base). Cada dica tira 1/3 do bônus.
   O XP base nunca é reduzido.
 - **demo**: XP fixo pequeno, sem dicas.
-- Cargos e limiares de XP também ficam em `content/`.
+- Na guiada, cada passo tem uma dica; o bônus zera ao usar `hintsToLoseBonus` dicas.
+- Cargos e limiares de XP ficam em `content/ranks.json`. O XP total é sempre derivado das
+  missões concluídas (não é guardado separado).
+- A promoção é só por XP. Com bônus máximo, 5 missões já bastam para Júnior; por isso a trilha
+  de rede tem os **dois** chamados de Estagiário como pré-requisito. Um teste garante que as
+  missões de Estagiário promovem mesmo usando todas as dicas.
+
+## Conteúdo (`/content`)
+
+```
+content/
+  balance.json                 XP por estágio, regras de dicas, limiares de "travou"
+  ranks.json                   cargos em ordem crescente de XP
+  npcs/<id>.json               nome, cargo, setor, avatar (iniciais + cor)
+  concepts/<id>.json           uma página do Manual do Técnico por conceito
+  missions/<trilha>/<id>.json  uma missão; o nome do arquivo é igual ao id
+```
+
+`npm run validate:content` (também no `prebuild` e no `npm run check`) valida schemas,
+referências (NPC, cargo, pré-requisitos, conceitos), ciclos e a ordem de ensino. Em
+desenvolvimento, conteúdo inválido abre uma tela listando arquivo e problema.
 
 ## Save
 
@@ -169,12 +195,13 @@ configurações e o estado de cada tarefa em andamento.
 | Python (Estagiário)   | `somar_notas(notas)`: def, parâmetro, lista, for, return       | `calcular_media(notas)` com lacunas (`len`, divisão) | `media_vendas(vendas)` do zero                                  |
 | Rede (Júnior)         | Rita configura PC: `ip addr`, máscara, ping, gateway           | IP, máscara e gateway para pingar o servidor         | "PC-07 não acessa o servidor": diagnosticar e corrigir          |
 
-As 6 missões de Estagiário levam à promoção, que libera a trilha de rede.
+As 6 missões de Estagiário levam à promoção; a trilha de rede exige o cargo Júnior e os dois
+chamados de Estagiário.
 
 ## Etapas da Fase 1
 
 1. Base do projeto ✅
-2. Modelo de conteúdo (schemas, grafo de conceitos, balanceamento, progressão, save, stores)
+2. Modelo de conteúdo (schemas, grafo de conceitos, balanceamento, progressão, save, stores) ✅
 3. Simulador de terminal
 4. Simulador de rede
 5. Python no worker

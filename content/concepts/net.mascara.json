@@ -1,0 +1,15 @@
+{
+  "id": "net.mascara",
+  "title": "Máscara de rede (/24)",
+  "summary": "A máscara diz qual parte do IP é a rede e qual é o computador.\nCom `/24`, os três primeiros números são a rede: `192.168.1.10/24` está na rede `192.168.1.0`.\nComputadores na mesma rede conversam direto; os de outras redes precisam de um gateway.",
+  "example": {
+    "code": "192.168.1.10/24",
+    "explanation": "Rede 192.168.1.0, computador .10."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Usar uma máscara menor que a rede real (ex.: /30).",
+      "fix": "Confira a máscara usada pelos outros computadores da rede."
+    }
+  ]
+}

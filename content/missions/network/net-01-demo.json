@@ -1,0 +1,141 @@
+{
+  "id": "net-01-demo",
+  "title": "Rita configura um PC novo",
+  "track": "network",
+  "stage": "demo",
+  "minRank": "junior",
+  "station": "rack",
+  "requester": "rita",
+  "prerequisites": ["term-03-challenge", "py-03-challenge"],
+  "teaches": ["net.ip", "net.mascara", "net.ip-comando", "net.ping", "net.gateway"],
+  "requires": ["sh.terminal"],
+  "ticket": {
+    "summary": "Parabéns pela promoção! Vamos para a rede",
+    "body": "Agora que você é Júnior, vai cuidar da rede também. A Rita vai configurar o PC-01, que chegou sem endereço IP."
+  },
+  "initialState": {
+    "kind": "network",
+    "sessionHost": "pc-01",
+    "hosts": [
+      {
+        "id": "pc-01",
+        "name": "PC-01",
+        "kind": "pc",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "segment": "lan-escritorio"
+          }
+        ]
+      },
+      {
+        "id": "srv-impressao",
+        "name": "Servidor de impressão",
+        "kind": "server",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "address": "192.168.1.20/24",
+            "segment": "lan-escritorio"
+          }
+        ],
+        "gateway": "192.168.1.1"
+      },
+      {
+        "id": "roteador",
+        "name": "Roteador",
+        "kind": "router",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "address": "192.168.1.1/24",
+            "segment": "lan-escritorio"
+          },
+          {
+            "name": "eth1",
+            "address": "10.0.0.1/24",
+            "segment": "lan-datacenter"
+          }
+        ]
+      },
+      {
+        "id": "srv-arquivos",
+        "name": "Servidor de arquivos",
+        "kind": "server",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "address": "10.0.0.10/24",
+            "segment": "lan-datacenter"
+          }
+        ],
+        "gateway": "10.0.0.1"
+      }
+    ]
+  },
+  "script": [
+    {
+      "say": "Todo computador na rede precisa de um endereço IP. Vejo as interfaces com `ip addr show`: a eth0 está sem endereço.",
+      "action": {
+        "type": "command",
+        "input": "ip addr show"
+      }
+    },
+    {
+      "say": "Os PCs do escritório ficam na rede 192.168.1.0/24. Vou colocar o IP .10, mas errei de propósito a máscara: /30.",
+      "action": {
+        "type": "command",
+        "input": "ip addr add 192.168.1.10/30 dev eth0"
+      }
+    },
+    {
+      "say": "Testo com `ping` o servidor de impressão, 192.168.1.20. Falhou! Com /30, minha \"rede\" só vai até .11, então o .20 parece estar em outra rede.",
+      "action": {
+        "type": "command",
+        "input": "ping 192.168.1.20"
+      }
+    },
+    {
+      "say": "Errar faz parte. Removo o endereço errado com `ip addr del`...",
+      "action": {
+        "type": "command",
+        "input": "ip addr del 192.168.1.10/30 dev eth0"
+      }
+    },
+    {
+      "say": "...e coloco a máscara certa, /24, igual à dos outros PCs.",
+      "action": {
+        "type": "command",
+        "input": "ip addr add 192.168.1.10/24 dev eth0"
+      }
+    },
+    {
+      "say": "Agora o ping funciona: estamos na mesma rede.",
+      "action": {
+        "type": "command",
+        "input": "ping 192.168.1.20"
+      }
+    },
+    {
+      "say": "E o servidor de arquivos, 10.0.0.10? Ele está em outra rede, e o PC não sabe como chegar lá.",
+      "action": {
+        "type": "command",
+        "input": "ping 10.0.0.10"
+      }
+    },
+    {
+      "say": "Para outras redes, uso um gateway: o roteador, que está em 192.168.1.1, na minha rede.",
+      "action": {
+        "type": "command",
+        "input": "ip route add default via 192.168.1.1"
+      }
+    },
+    {
+      "say": "Agora o pacote vai até o roteador, que o entrega na outra rede. Pronto!",
+      "action": {
+        "type": "command",
+        "input": "ping 10.0.0.10"
+      }
+    }
+  ]
+}

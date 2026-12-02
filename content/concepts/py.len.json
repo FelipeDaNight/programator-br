@@ -1,0 +1,10 @@
+{
+  "id": "py.len",
+  "title": "len: tamanho de uma lista",
+  "summary": "`len(lista)` devolve quantos itens a lista tem.",
+  "example": {
+    "code": "len([7, 8, 9])",
+    "explanation": "Devolve 3."
+  },
+  "commonMistakes": []
+}

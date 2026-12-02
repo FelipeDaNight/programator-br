@@ -1,0 +1,15 @@
+{
+  "id": "sh.mv",
+  "title": "mv: mover e renomear",
+  "summary": "`mv origem destino` move um arquivo. Se o destino for uma pasta, o arquivo vai para dentro dela.\nSe o destino for um nome novo, o arquivo é renomeado.",
+  "example": {
+    "code": "mv app.log logs/",
+    "explanation": "Move app.log para dentro da pasta logs."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Inverter a ordem (`mv logs app.log`).",
+      "fix": "Primeiro o que você quer mover, depois para onde."
+    }
+  ]
+}

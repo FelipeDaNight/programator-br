@@ -1,0 +1,19 @@
+{
+  "id": "py.return",
+  "title": "return: devolver um resultado",
+  "summary": "`return valor` encerra a função e entrega o valor para quem a chamou.\nSem `return`, a função devolve `None`.",
+  "example": {
+    "code": "def soma(a, b):\n    return a + b",
+    "explanation": "`soma(2, 3)` devolve 5."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Usar `print` em vez de `return`.",
+      "fix": "`print` só mostra na tela; quem chamou a função não recebe o valor."
+    },
+    {
+      "mistake": "Colocar o `return` dentro do laço.",
+      "fix": "O `return` encerra a função na primeira volta; deixe-o fora do `for`."
+    }
+  ]
+}

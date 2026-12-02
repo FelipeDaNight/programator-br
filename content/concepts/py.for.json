@@ -1,0 +1,15 @@
+{
+  "id": "py.for",
+  "title": "Laço for",
+  "summary": "`for item in lista:` repete o bloco indentado uma vez para cada item da lista.",
+  "example": {
+    "code": "for nota in [7, 8, 9]:\n    print(nota)",
+    "explanation": "Imprime 7, depois 8, depois 9."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Esquecer a indentação do corpo do laço.",
+      "fix": "O que deve repetir fica 4 espaços para dentro."
+    }
+  ]
+}

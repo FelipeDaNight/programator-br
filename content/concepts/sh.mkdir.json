@@ -1,0 +1,15 @@
+{
+  "id": "sh.mkdir",
+  "title": "mkdir: criar pasta",
+  "summary": "`mkdir nome` cria uma pasta nova dentro da pasta atual (ou no caminho que você indicar).",
+  "example": {
+    "code": "mkdir logs",
+    "explanation": "Cria a pasta logs na pasta atual."
+  },
+  "commonMistakes": [
+    {
+      "mistake": "Tentar criar uma pasta que já existe.",
+      "fix": "Use `ls` antes para conferir o que já existe."
+    }
+  ]
+}

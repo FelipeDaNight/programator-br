@@ -1,0 +1,10 @@
+{
+  "id": "net.ip",
+  "title": "Endereço IP",
+  "summary": "O endereço IP identifica um computador na rede, como um número de telefone.\nNo IPv4 são quatro números de 0 a 255 separados por pontos: `192.168.1.10`.\nDois computadores na mesma rede não podem ter o mesmo IP.",
+  "example": {
+    "code": "192.168.1.10",
+    "explanation": "Um endereço IPv4 típico de rede interna."
+  },
+  "commonMistakes": []
+}

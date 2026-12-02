@@ -1,0 +1,125 @@
+{
+  "id": "net-02-guided",
+  "title": "Configurar o PC-02",
+  "track": "network",
+  "stage": "guided",
+  "minRank": "junior",
+  "station": "rack",
+  "requester": "rita",
+  "prerequisites": ["net-01-demo"],
+  "teaches": [],
+  "requires": ["net.ip", "net.mascara", "net.ip-comando", "net.ping", "net.gateway"],
+  "ticket": {
+    "summary": "O PC-02 chegou sem configuração de rede",
+    "body": "Mais um PC novo. Desta vez você configura e eu acompanho. Use o IP 192.168.1.11."
+  },
+  "lesson": "IP e máscara: `ip addr add IP/MÁSCARA dev eth0`.\nGateway: `ip route add default via IP_DO_ROTEADOR`.\nTeste cada etapa com `ping`.",
+  "xp": 50,
+  "initialState": {
+    "kind": "network",
+    "sessionHost": "pc-02",
+    "hosts": [
+      {
+        "id": "pc-02",
+        "name": "PC-02",
+        "kind": "pc",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "segment": "lan-escritorio"
+          }
+        ]
+      },
+      {
+        "id": "srv-impressao",
+        "name": "Servidor de impressão",
+        "kind": "server",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "address": "192.168.1.20/24",
+            "segment": "lan-escritorio"
+          }
+        ],
+        "gateway": "192.168.1.1"
+      },
+      {
+        "id": "roteador",
+        "name": "Roteador",
+        "kind": "router",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "address": "192.168.1.1/24",
+            "segment": "lan-escritorio"
+          },
+          {
+            "name": "eth1",
+            "address": "10.0.0.1/24",
+            "segment": "lan-datacenter"
+          }
+        ]
+      },
+      {
+        "id": "srv-arquivos",
+        "name": "Servidor de arquivos",
+        "kind": "server",
+        "interfaces": [
+          {
+            "name": "eth0",
+            "address": "10.0.0.10/24",
+            "segment": "lan-datacenter"
+          }
+        ],
+        "gateway": "10.0.0.1"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "configurar-ip",
+      "instruction": "Configure o IP 192.168.1.11 com a máscara da rede do escritório (/24) na eth0.",
+      "validator": {
+        "type": "net_iface_in_subnet",
+        "host": "pc-02",
+        "iface": "eth0",
+        "subnet": "192.168.1.0/24",
+        "concept": "net.mascara"
+      },
+      "hint": "`ip addr add 192.168.1.11/24 dev eth0`"
+    },
+    {
+      "id": "ping-local",
+      "instruction": "Teste a conexão com o servidor de impressão (192.168.1.20).",
+      "validator": {
+        "type": "net_ping",
+        "from": "pc-02",
+        "to": "192.168.1.20",
+        "concept": "net.ping"
+      },
+      "hint": "`ping 192.168.1.20`"
+    },
+    {
+      "id": "gateway",
+      "instruction": "Configure o roteador (192.168.1.1) como gateway padrão.",
+      "validator": {
+        "type": "net_default_gateway",
+        "host": "pc-02",
+        "gateway": "192.168.1.1",
+        "concept": "net.gateway"
+      },
+      "hint": "`ip route add default via 192.168.1.1`"
+    },
+    {
+      "id": "ping-remoto",
+      "instruction": "Teste a conexão com o servidor de arquivos (10.0.0.10), em outra rede.",
+      "validator": {
+        "type": "net_ping",
+        "from": "pc-02",
+        "to": "10.0.0.10",
+        "concept": "net.gateway"
+      },
+      "hint": "`ping 10.0.0.10`. Se falhar, confira o gateway com `ip route`."
+    }
+  ]
+}
