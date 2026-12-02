@@ -1,0 +1,191 @@
+# Plantão de TI: decisões de design
+
+Documento vivo. Registra as decisões aprovadas; mudanças passam por revisão antes de virar código.
+
+## Visão
+
+Jogo 3D no navegador em que o jogador é um profissional de TI recém-contratado. Ele anda pelo
+escritório em primeira pessoa, recebe chamados e os resolve executando a tarefa de verdade
+(Python real, terminal simulado, rede simulada, SQL). Ganha XP e sobe de cargo:
+Estagiário → Júnior → Pleno → Sênior → Especialista.
+
+## Stack
+
+| Área            | Escolha                                                                 |
+| --------------- | ----------------------------------------------------------------------- |
+| Build           | Vite 8 + React 19 + TypeScript 6 (strict)                               |
+| 3D              | React Three Fiber 9 + drei; Rapier (`@react-three/rapier`) para colisão |
+| Estado          | Zustand                                                                 |
+| Validação       | Zod (schemas de conteúdo)                                               |
+| Editor          | Monaco, carregado sob demanda e servido localmente                      |
+| Python          | Pyodide em Web Worker, servido de `public/pyodide`                      |
+| Terminal / rede | Simuladores próprios em TypeScript puro                                 |
+| Testes          | Vitest (unidade), Playwright (E2E)                                      |
+| Alvo            | Desktop (teclado + mouse). Celular fora do escopo.                      |
+
+> TypeScript fica em 6.0.x enquanto o typescript-eslint não suporta o TS 7 (port nativo).
+
+## Camadas
+
+```
+src/sim    terminal, rede, Python: lógica pura, sem React, snapshot/restore em tudo
+src/core   regras do jogo: schemas, validadores, estágios, progressão, save
+src/state  stores Zustand (finas, delegam ao core) + máquina de estados de foco
+src/game   cena R3F, jogador, câmera, interação
+src/ui     HUD, tickets, telas focadas, mentor, manual
+content/   dados: missões, conceitos/manual, erros traduzidos, NPCs, balanceamento
+```
+
+Dependências permitidas (garantidas pelo ESLint, `import-x/no-restricted-paths`):
+
+- `sim` → nada do projeto
+- `core` → `sim`, `content`
+- `state` → `core`, `sim`
+- `game` → `state`, `core`, `sim` (nunca `ui`)
+- `ui` → `state`, `core`, `sim` (nunca `game`)
+- `App.tsx` é o único ponto que compõe `game` + `ui`.
+
+`sim` e `core` também não podem importar React, three.js ou Zustand.
+
+Aliases: `@sim/*`, `@core/*`, `@state/*`, `@game/*`, `@ui/*`, `@content/*`.
+
+## Idioma
+
+- Interface e conteúdo: português do Brasil.
+- Código do motor: identificadores em inglês.
+- Código que o jogador escreve/lê nas missões: português, snake_case, sem acento
+  (ex.: `calcular_media(notas)`).
+
+## Câmera e controles: primeira pessoa
+
+- WASD + mouse com pointer lock; crosshair no centro.
+- Interação por raycast do centro da câmera, alcance ~2 m: prompt "[E] Usar computador" e
+  destaque do objeto (outline/emissive).
+- Colisão: Rapier, cápsula com controlador cinemático; móveis e paredes com colisores de caixa.
+- Configurações: sensibilidade do mouse, FOV (padrão 75), atalho de saída. Sem head-bob.
+- ESC durante a exploração solta o pointer lock (comportamento do navegador) → estado `paused`
+  com menu "Clique para continuar" e configurações. O Chrome rejeita `requestPointerLock` por ~1 s
+  após uma liberação; o retomar precisa tolerar essa falha.
+
+## Modo focado
+
+Máquina de estados explícita no store:
+
+```
+exploring ⇄ paused
+exploring → entering_focus → focused(taskType, missionId | null) → exiting_focus → exploring
+```
+
+- Ao interagir: movimento pausa, pointer lock é liberado, a câmera interpola (~0,4 s) até a
+  `focusAnchor` do objeto, e então a interface da tarefa ocupa a tela inteira.
+- Sair: botão "Sair" sempre visível + **Alt+Q** (configurável). Detectado por
+  `event.code === 'KeyQ' && event.altKey`, com `preventDefault()`. Não usar Ctrl+Q (fecha o
+  Firefox no Windows/Linux sem poder ser interceptado) nem ESC (usado pelo Monaco/autocompletar).
+- Ao sair a câmera volta à posição anterior; o jogador clica para retomar o pointer lock.
+- O estado da tarefa (código, histórico do terminal, VFS, rede) persiste ao sair e voltar.
+- Telas focadas são registradas num `focusViewRegistry` (`taskType → componente`). A câmera só
+  conhece âncoras; adicionar SQL ou hardware não mexe no sistema de câmera.
+- `missionId: null` = **modo livre** (sandbox) daquela estação.
+
+## Terminal
+
+- Componente React próprio: histórico (↑/↓), autocompletar (Tab), comando `ajuda`.
+- A UI consome uma interface `TerminalSession` (`execute`, `complete`, `history`) do `/sim`,
+  permitindo trocar a renderização por xterm.js no futuro.
+- Comandos de rede (`ip addr add|show`, `ip route add default via`, `ping`) rodam no mesmo
+  terminal, no host em que a sessão está. Estilo Cisco IOS fica para o roteador (cargo Sênior).
+- Mensagens de erro no formato original (em inglês, como no bash) + explicação em português
+  logo abaixo.
+
+## Python
+
+- Pyodide num Web Worker, carregado sob demanda na primeira abertura do editor.
+- Timeout: `worker.terminate()` + recriar (sem `SharedArrayBuffer`, para não exigir COOP/COEP).
+  Após o primeiro uso, um worker reserva é pré-aquecido.
+- Tracebacks aparecem no original + explicação em português (`content/errors/python.json`).
+
+## Pedagogia: ensinar antes de cobrar
+
+Todo conceito novo passa por três estágios (`stage` da missão):
+
+1. **demo** (“eu faço”): a mentora Rita resolve uma tarefa parecida no modo focado, passo a
+   passo, com balões. O jogador avança, volta e repete (◀ ▶ ↺). Nada é cobrado. Voltar um passo
+   = restaurar o snapshot inicial e reaplicar os passos anteriores (por isso os simuladores são
+   determinísticos e serializáveis).
+2. **guided** (“nós fazemos”): checklist lateral; cada passo tem validador, dica e erros comuns.
+   Se o jogador travar (~60 s com a aba visível sem progresso, ou 2 erros no mesmo passo), a
+   Rita oferece ajuda. Código inicial com lacunas `# complete aqui`, com menos apoio a cada missão.
+3. **challenge** (“você faz”): chamado de um colega, sem passo a passo; dicas progressivas e
+   manual disponíveis. Errar não pune.
+
+Apoios permanentes: **Manual do Técnico** (uma página por conceito aprendido, abre também no modo
+focado), **modo livre** em cada computador, **erros traduzidos**, **revisão** (feedback sobre
+conceito antigo linka a página do manual).
+
+Fase 1: Rita aparece só como retrato 2D nos balões; modelo 3D na Fase 3.
+
+### Grafo de conceitos
+
+Cada missão declara `teaches: string[]` e `requires: string[]`. O validador de conteúdo (roda no
+`prebuild` e nos testes) falha se algum conceito em `requires` não estiver em `teaches` de uma
+missão no **fecho transitivo de pré-requisitos**. A ordem dos arquivos é irrelevante.
+
+## Validação de missões
+
+Determinística, nunca por comparação de texto. Validadores são uma união discriminada (Zod), com
+um executor por tipo:
+
+- `python_tests`: chama a função com entradas e compara o valor retornado (floats com tolerância)
+- `python_probe`: verificação pontual (função existe, aridade, tipo de retorno)
+- `python_ast`: estrutura via módulo `ast` (tem `return`, usa `len`...)
+- `fs_exists`, `fs_in_dir`, `fs_not_exists`: estado do sistema de arquivos virtual
+- `command_ran`: histórico interpretado (comando + caminho resolvido + ordem)
+- `net_ping`: o host A alcança o host B (ida e volta)
+- `sql_result` (Fase 2+)
+
+Validadores de sistema de arquivos detectam quase-acertos automaticamente (maiúsculas diferentes,
+diretório errado). Mensagens de falha ficam no JSON da missão, em português, com interpolação
+(`{got}`, `{expected}`).
+
+## XP e progressão
+
+Valores em `content/balance.json` (ajustáveis sem mexer em código):
+
+- **challenge** e **guided**: XP = base + bônus (30% da base). Cada dica tira 1/3 do bônus.
+  O XP base nunca é reduzido.
+- **demo**: XP fixo pequeno, sem dicas.
+- Cargos e limiares de XP também ficam em `content/`.
+
+## Save
+
+`localStorage`, sempre dentro de try/catch, com `version` e migrações. Guarda progresso, XP,
+configurações e o estado de cada tarefa em andamento.
+
+## Fase 1: as 9 missões
+
+| Trilha                | Demo                                                           | Guiada                                               | Chamado                                                         |
+| --------------------- | -------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------- |
+| Terminal (Estagiário) | Rita organiza backups (`pwd ls cd mkdir mv`, `*.bak`, `ajuda`) | Organizar logs em `logs/` e listar                   | Carlos (Financeiro): mover `.csv` para `relatorios/` e conferir |
+| Python (Estagiário)   | `somar_notas(notas)`: def, parâmetro, lista, for, return       | `calcular_media(notas)` com lacunas (`len`, divisão) | `media_vendas(vendas)` do zero                                  |
+| Rede (Júnior)         | Rita configura PC: `ip addr`, máscara, ping, gateway           | IP, máscara e gateway para pingar o servidor         | "PC-07 não acessa o servidor": diagnosticar e corrigir          |
+
+As 6 missões de Estagiário levam à promoção, que libera a trilha de rede.
+
+## Etapas da Fase 1
+
+1. Base do projeto ✅
+2. Modelo de conteúdo (schemas, grafo de conceitos, balanceamento, progressão, save, stores)
+3. Simulador de terminal
+4. Simulador de rede
+5. Python no worker
+6. Mundo em primeira pessoa
+7. Sistema de foco
+8. Telas + modo livre (marco jogável)
+9. Fluxos de estágio (demo, guiada, chamado)
+10. Conteúdo final, manual, promoção, E2E
+11. Acabamento
+
+## Assets
+
+Primitivas e modelos low-poly gratuitos (Kenney, Quaternius, CC0). Nada de propriedade
+intelectual de terceiros.
