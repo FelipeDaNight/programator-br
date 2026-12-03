@@ -10,3 +10,4 @@ test-results
 
 # capturas de tela de testes manuais
 /*.png
+/public/pyodide

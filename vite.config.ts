@@ -16,9 +16,12 @@ export const aliases = {
 export default defineConfig({
   plugins: [react()],
   resolve: { alias: aliases },
+  // Workers como módulos ES (o worker do Python importa o Pyodide de public/pyodide).
+  worker: { format: 'es' },
   build: {
     // O chunk da cena 3D (carregado sob demanda) tem ~3,2 MB: three.js + o WASM do
-    // Rapier embutido em base64 (~2 MB). Monaco e Pyodide também serão sob demanda.
+    // Rapier embutido em base64 (~2 MB). O Monaco também é sob demanda, e o Pyodide
+    // fica fora do bundle (public/pyodide, copiado de node_modules).
     chunkSizeWarningLimit: 3500,
   },
 });

@@ -151,10 +151,27 @@ exploring → entering_focus → focused(taskType, missionId | null) → exiting
 
 ## Python
 
-- Pyodide num Web Worker, carregado sob demanda na primeira abertura do editor.
-- Timeout: `worker.terminate()` + recriar (sem `SharedArrayBuffer`, para não exigir COOP/COEP).
-  Após o primeiro uso, um worker reserva é pré-aquecido.
-- Tracebacks aparecem no original + explicação em português (`content/errors/python.json`).
+- **Pyodide 314.0.8** (Python 3.14 em WebAssembly) num Web Worker, criado na primeira tarefa de
+  Python (~10 MB; o navegador guarda em cache). Os arquivos vêm do pacote npm e são copiados
+  para `public/pyodide` no `npm install` (`scripts/copy-pyodide.ts`): o jogo não depende de CDN
+  e a versão fica fixa. A pasta não vai para o git.
+- `src/sim/python/harness.py` é o avaliador que roda dentro do Pyodide. Ele devolve **fatos**
+  (saída, erro, valor retornado, estrutura do código via `ast`); quem decide se passou é
+  `src/core/validators/python.ts`. Cada execução começa num ambiente limpo; cada caso de teste
+  recebe uma cópia nova dos argumentos; `input()` é desativado (os dados chegam por parâmetro).
+- Tracebacks mostram só as linhas do jogador (`File "<seu código>"`), com a explicação em
+  português embaixo (`content/errors/python.json`, chave `Tipo` ou `Tipo.variação`, ex.:
+  `SyntaxError.colon`). `NameError` sugere o nome parecido ("Você quis dizer `notas`?").
+- Limite de **3 s** por pedido (o tempo de carregar o Python não conta). Laço infinito não tem
+  como ser interrompido por dentro sem `SharedArrayBuffer` (que exigiria COOP/COEP): o worker é
+  encerrado e recriado na hora (~2 s até ficar pronto de novo).
+- Validadores: `python_function_defined` (quase acerto: função com nome parecido),
+  `python_tests` (compara valores com tolerância; mostra argumentos e valores como literais
+  Python; detecta `None` = "faltou o `return`?"), `python_ast` (chamadas e nós exigidos).
+- Editor: **Monaco 0.57**, carregado sob demanda, só com a linguagem Python e alguns recursos
+  (sem as outras linguagens). Mostra os espaços como pontinhos; Ctrl+Enter executa.
+  `dompurify` (dependência do Monaco) está fixado numa versão corrigida via `overrides`.
+- Testes rodam Python de verdade: o Pyodide também funciona no Node.
 
 ## Pedagogia: ensinar antes de cobrar
 
@@ -282,7 +299,7 @@ chamados de Estagiário.
 2. Modelo de conteúdo (schemas, grafo de conceitos, balanceamento, progressão, save, stores) ✅
 3. Simulador de terminal ✅
 4. Simulador de rede ✅
-5. Python no worker
+5. Python no worker ✅
 6. Mundo em primeira pessoa ✅ (feita antes da 3, a pedido)
 7. Sistema de foco
 8. Telas + modo livre (marco jogável)

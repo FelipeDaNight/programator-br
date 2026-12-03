@@ -32,9 +32,11 @@ const SAVE_STATUS_LABEL: Record<LoadStatus, string> = {
 export function ContentDebugPanel({
   content,
   onOpenTerminal,
+  onOpenPython,
 }: {
   content: GameContent;
   onOpenTerminal: () => void;
+  onOpenPython: () => void;
 }) {
   const progress = useProgress((s) => s.progress);
   const loadStatus = useProgress((s) => s.loadStatus);
@@ -124,6 +126,9 @@ export function ContentDebugPanel({
         </small>
         <button type="button" onClick={onOpenTerminal}>
           Terminal de teste
+        </button>
+        <button type="button" onClick={onOpenPython}>
+          Python de teste
         </button>
         <button type="button" onClick={reset}>
           Zerar progresso

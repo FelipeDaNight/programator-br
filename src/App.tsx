@@ -2,6 +2,7 @@ import { getBundledContent } from '@core/content/bundledContent';
 import { useGame } from '@state/gameStore';
 import { ContentErrorScreen } from '@ui/ContentErrorScreen';
 import { ContentDebugPanel } from '@ui/debug/ContentDebugPanel';
+import { PythonPlayground } from '@ui/debug/PythonPlayground';
 import { TerminalPlayground } from '@ui/debug/TerminalPlayground';
 import { BuildInfo } from '@ui/hud/BuildInfo';
 import { WorldHud } from '@ui/hud/WorldHud';
@@ -14,8 +15,11 @@ const World = lazy(async () => ({ default: (await import('@game/World')).World }
 /** Ponto de composição: o único lugar que junta /game e /ui. */
 export function App() {
   const paused = useGame((s) => s.mode.kind === 'paused');
-  const [playgroundOpen, setPlaygroundOpen] = useState(false);
+  const [playground, setPlayground] = useState<'terminal' | 'python' | null>(null);
   const result = getBundledContent();
+  const closePlayground = () => {
+    setPlayground(null);
+  };
   if (!result.ok) {
     return <ContentErrorScreen issues={result.issues} />;
   }
@@ -28,21 +32,22 @@ export function App() {
       <WorldHud />
       <PauseMenu />
       <BuildInfo />
-      {import.meta.env.DEV && paused && !playgroundOpen && (
+      {import.meta.env.DEV && paused && playground === null && (
         <ContentDebugPanel
           content={result.content}
           onOpenTerminal={() => {
-            setPlaygroundOpen(true);
+            setPlayground('terminal');
+          }}
+          onOpenPython={() => {
+            setPlayground('python');
           }}
         />
       )}
-      {import.meta.env.DEV && paused && playgroundOpen && (
-        <TerminalPlayground
-          content={result.content}
-          onClose={() => {
-            setPlaygroundOpen(false);
-          }}
-        />
+      {import.meta.env.DEV && paused && playground === 'terminal' && (
+        <TerminalPlayground content={result.content} onClose={closePlayground} />
+      )}
+      {import.meta.env.DEV && paused && playground === 'python' && (
+        <PythonPlayground content={result.content} onClose={closePlayground} />
       )}
     </div>
   );

@@ -1,4 +1,6 @@
+import { KNOWN_PYTHON_ERRORS, PYTHON_ERROR_VARIANT_KEYS } from '@sim/python';
 import { TERMINAL_ERROR_CODES } from '@sim/terminal';
+import { PYTHON_EXTRA_KEYS } from '../pythonErrors';
 import { z } from 'zod';
 import { checkConceptOrder, findPrerequisiteCycle } from './conceptGraph';
 import {
@@ -164,7 +166,14 @@ function mergeErrorFiles(
       merged[key] = text;
     }
   }
-  for (const key of [...TERMINAL_ERROR_CODES, ...TERMINAL_HINT_KEYS]) {
+  const required = [
+    ...TERMINAL_ERROR_CODES,
+    ...TERMINAL_HINT_KEYS,
+    ...KNOWN_PYTHON_ERRORS,
+    ...PYTHON_ERROR_VARIANT_KEYS,
+    ...PYTHON_EXTRA_KEYS,
+  ];
+  for (const key of required) {
     if (!(key in merged)) {
       issues.push({ file: 'content/errors', message: `Falta a explicação para "${key}".` });
     }

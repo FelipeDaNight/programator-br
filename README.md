@@ -11,12 +11,13 @@ Decisões de design e arquitetura: [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Comandos
 
-| Comando             | O que faz                                           |
-| ------------------- | --------------------------------------------------- |
-| `npm install`       | Instala as dependências                             |
-| `npm run dev`       | Servidor de desenvolvimento (http://localhost:5173) |
-| `npm test`          | Testes (Vitest)                                     |
-| `npm run lint`      | ESLint, incluindo as regras de camadas              |
-| `npm run typecheck` | Verificação de tipos                                |
-| `npm run check`     | Tipos + lint + formatação + testes                  |
-| `npm run build`     | Build de produção em `dist/`                        |
+| Comando                | O que faz                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `npm install`          | Instala as dependências                                                        |
+| `npm run dev`          | Servidor de desenvolvimento (http://localhost:5173)                            |
+| `npm test`             | Testes (Vitest)                                                                |
+| `npm run lint`         | ESLint, incluindo as regras de camadas                                         |
+| `npm run typecheck`    | Verificação de tipos                                                           |
+| `npm run check`        | Tipos + lint + formatação + testes                                             |
+| `npm run build`        | Build de produção em `dist/`                                                   |
+| `npm run copy:pyodide` | Copia o Python (Pyodide) para `public/pyodide` (roda sozinho no `npm install`) |
