@@ -11,6 +11,7 @@ import {
 } from '@react-three/rapier';
 import { useEffect, useRef } from 'react';
 import type { PerspectiveCamera } from 'three';
+import { MAX_FRAME_DELTA } from '../RenderOnDemand';
 import { applyMouseDelta, type Look } from './look';
 import {
   applyKey,
@@ -39,6 +40,12 @@ export interface PlayerProps {
 
 export function Player({ spawn, spawnYaw = 0 }: PlayerProps) {
   const canvas = useThree((s) => s.gl.domElement);
+  const invalidate = useThree((s) => s.invalidate);
+  // Com a cena parada (pausa/foco, ver RenderOnDemand), pede um quadro ao montar
+  // para a câmera ir para os olhos do jogador.
+  useEffect(() => {
+    invalidate();
+  }, [invalidate]);
   const { world } = useRapier();
   const body = useRef<RapierRigidBody>(null);
   const collider = useRef<RapierCollider>(null);
@@ -99,7 +106,8 @@ export function Player({ spawn, spawnYaw = 0 }: PlayerProps) {
     };
   }, [canvas]);
 
-  useFrame((state, delta) => {
+  useFrame((state, frameDelta) => {
+    const delta = Math.min(frameDelta, MAX_FRAME_DELTA);
     const camera = state.camera as PerspectiveCamera;
     // FOV das configurações (só recalcula a projeção quando muda).
     const { fov } = settingsStore.getState().settings;
@@ -111,7 +119,11 @@ export function Player({ spawn, spawnYaw = 0 }: PlayerProps) {
     const rigidBody = body.current;
     const capsule = collider.current;
     const characterController = controller.current;
-    if (!rigidBody || !capsule || !characterController) return;
+    if (!rigidBody || !capsule || !characterController) {
+      // A física ainda está montando: pede mais um quadro até poder posicionar a câmera.
+      state.invalidate();
+      return;
+    }
 
     const step = horizontalStep(input.current, look.current.yaw, delta);
     verticalVelocity.current = nextVerticalVelocity(

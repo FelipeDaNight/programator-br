@@ -13,6 +13,7 @@ export interface SettingsState {
   setMouseSensitivity: (value: number) => void;
   setFov: (value: number) => void;
   setExitFocusShortcut: (shortcut: Shortcut) => void;
+  setVolume: (value: number) => void;
   resetSettings: () => void;
 }
 
@@ -35,6 +36,11 @@ export function createSettingsStore(storage: KeyValueStorage | null) {
     },
     setExitFocusShortcut: (shortcut) => {
       set((s) => ({ settings: { ...s.settings, exitFocusShortcut: shortcut } }));
+    },
+    setVolume: (value) => {
+      set((s) => ({
+        settings: { ...s.settings, volume: clamp(value, SETTINGS_LIMITS.volume) },
+      }));
     },
     resetSettings: () => {
       set({ settings: defaultSettings() });

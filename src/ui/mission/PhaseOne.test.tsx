@@ -31,6 +31,8 @@ vi.mock('@state/pythonRunner', () => ({
   }),
 }));
 
+vi.mock('../audio/sounds', () => ({ playSound: vi.fn() }));
+
 vi.mock('../code/CodeEditor', () => ({
   default: ({
     value,

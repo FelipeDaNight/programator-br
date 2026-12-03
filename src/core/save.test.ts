@@ -107,9 +107,18 @@ describe('configurações', () => {
 
   it('rejeita FOV fora dos limites', () => {
     const storage = createMemoryStorage({
-      [settingsSaveSpec.key]: stored(1, { ...defaultSettings(), fov: 170 }),
+      [settingsSaveSpec.key]: stored(2, { ...defaultSettings(), fov: 170 }),
     });
     expect(loadSave(storage, settingsSaveSpec).status).toBe('corrupt');
+  });
+
+  it('v1 (sem som) migra para v2 com volume padrão e mantém o resto', () => {
+    const v1: Record<string, unknown> = { ...defaultSettings(), fov: 90 };
+    delete v1.volume;
+    const storage = createMemoryStorage({ [settingsSaveSpec.key]: stored(1, v1) });
+    const loaded = loadSave(storage, settingsSaveSpec);
+    expect(loaded.status).toBe('migrated');
+    expect(loaded.value).toMatchObject({ fov: 90, volume: 0.5 });
   });
 
   it('atalho compara event.code, então Option+Q no Mac ("œ") funciona', () => {

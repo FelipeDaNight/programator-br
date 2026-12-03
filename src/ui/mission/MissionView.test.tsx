@@ -5,8 +5,11 @@ import { manualStore } from '@state/manualStore';
 import { missionStore } from '@state/missionStore';
 import { progressStore } from '@state/progressStore';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { playSound } from '../audio/sounds';
 import { MissionView } from './MissionView';
+
+vi.mock('../audio/sounds', () => ({ playSound: vi.fn() }));
 
 afterEach(cleanup);
 
@@ -17,6 +20,7 @@ function content(): GameContent {
 }
 
 beforeEach(() => {
+  vi.mocked(playSound).mockClear();
   progressStore.getState().reset();
   missionStore.setState({ open: { workstation: null, rack: null }, attempts: {} });
 });
@@ -61,6 +65,7 @@ describe('demonstração', () => {
 
     click(/Concluir/);
     expect(panel()).toContain('+10 XP');
+    expect(playSound).toHaveBeenCalledWith('success');
     expect(progressStore.getState().progress.completed['term-01-demo']).toBeDefined();
 
     click('Fechar chamado');
@@ -98,6 +103,7 @@ describe('prática guiada', () => {
 
     typeCommand('ls'); // explorar não é errar
     expect(screen.queryByRole('alert')).toBeNull();
+    expect(playSound).not.toHaveBeenCalled();
 
     typeCommand('mkdir logs');
     expect(panel()).toContain('Passo 2 de 3');
@@ -109,6 +115,7 @@ describe('prática guiada', () => {
     typeCommand('mv notas.txt logs/');
     expect(screen.getByRole('alert').textContent).toContain('não é um log');
     expect(panel()).not.toContain('Quer uma dica?');
+    expect(playSound).toHaveBeenCalledWith('error');
     click(/Ver no manual/);
     expect(manualStore.getState()).toMatchObject({ isOpen: true, conceptId: 'sh.glob' });
 

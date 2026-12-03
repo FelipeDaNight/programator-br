@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useRef } from 'react';
 import { Matrix4, Quaternion, Vector3, type PerspectiveCamera } from 'three';
 import { FOCUS_ANCHORS } from '../office/layout';
+import { MAX_FRAME_DELTA } from '../RenderOnDemand';
 import { anchorViewpoint, easeInOut, FOCUS_SECONDS } from './viewpoint';
 
 interface Pose {
@@ -68,7 +69,7 @@ export function FocusCamera() {
     }
 
     const current = leg.current;
-    current.elapsed += delta;
+    current.elapsed += Math.min(delta, MAX_FRAME_DELTA);
     const duration = prefersReducedMotion() ? 0 : FOCUS_SECONDS;
     const t = duration > 0 ? Math.min(1, current.elapsed / duration) : 1;
     const eased = easeInOut(t);

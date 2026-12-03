@@ -352,8 +352,10 @@ desenvolvimento, conteúdo inválido abre uma tela listando arquivo e problema.
 
 ## Save
 
-`localStorage`, sempre dentro de try/catch, com `version` e migrações. Guarda progresso, XP,
-configurações e o estado de cada tarefa em andamento.
+`localStorage`, sempre dentro de try/catch, com `version` e migrações. Guarda as missões
+concluídas (o XP sai delas) e as configurações. O terminal, o código e a rede de um chamado em
+andamento ficam só enquanto o jogo estiver aberto (decisão da Etapa 8; salvar entre sessões fica
+para uma fase futura). Configurações v2 (Etapa 11): `volume`, com migração da v1.
 
 ## Fase 1: as 9 missões
 
@@ -378,7 +380,27 @@ chamados de Estagiário.
 8. Telas + modo livre (marco jogável) ✅
 9. Fluxos de estágio (demo, guiada, chamado) ✅
 10. Conteúdo final, manual, promoção, E2E ✅
-11. Acabamento
+11. Acabamento ✅
+
+## Acabamento (Etapa 11)
+
+- **Desempenho:** com a tela do computador/rack aberta ou o jogo pausado, a cena 3D para de
+  desenhar (`src/game/RenderOnDemand.tsx`, `frameloop="demand"`) e só redesenha quando algo pede
+  (janela redimensionada, FOV mudado no menu). Medido no Chromium: 0 chamadas de desenho do
+  WebGL em 3 s focado ou pausado, contra ~1.700 por segundo explorando. Ao voltar, o primeiro quadro carrega o tempo
+  parado: `Player` e `FocusCamera` limitam o `delta` a 0,1 s (`MAX_FRAME_DELTA`). O `Player`
+  pede quadros até a física montar, para a tela inicial mostrar a visão dos olhos.
+- **Sem WebGL:** `SceneErrorBoundary` mostra o que fazer (atualizar o navegador, ligar a
+  aceleração de hardware, atualizar o driver) em vez de travar em "Carregando...".
+- **Sons:** gerados na hora com Web Audio (`src/ui/audio/sounds.ts`), sem arquivos: chamado
+  resolvido, promoção e aviso de erro (grave e baixo, para avisar sem punir). Volume no menu de
+  pausa (0 = mudo), com prévia ao soltar o controle.
+- **Acessibilidade:** axe-core sem violações no menu, computador, chamados (demo, guiada com
+  aviso, conclusão), manual, terminal, Python e rack. Ajustes: contraste dos itens bloqueados,
+  tema do Monaco com comentários #6A9955 (o verde do vs-dark não chegava a 4,5:1), a cena 3D
+  numa região nomeada e um anel de foco único (`:focus-visible`) em todos os controles.
+- **Windows:** `.gitattributes` com LF. Com `core.autocrlf=true`, o checkout viraria CRLF e o
+  `prettier --check` falharia no `npm run check`.
 
 ## Assets
 

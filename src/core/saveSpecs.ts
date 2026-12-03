@@ -38,12 +38,17 @@ export interface Settings {
   /** Campo de visão vertical, em graus. */
   fov: number;
   exitFocusShortcut: Shortcut;
+  /** Volume dos efeitos sonoros, de 0 (mudo) a 1. */
+  volume: number;
 }
 
 export const SETTINGS_LIMITS = {
   mouseSensitivity: { min: 0.1, max: 3 },
   fov: { min: 60, max: 100 },
+  volume: { min: 0, max: 1 },
 } as const;
+
+const DEFAULT_VOLUME = 0.5;
 
 export const defaultSettings = (): Settings => ({
   mouseSensitivity: 1,
@@ -55,6 +60,7 @@ export const defaultSettings = (): Settings => ({
     shiftKey: false,
     metaKey: false,
   },
+  volume: DEFAULT_VOLUME,
 });
 
 const settingsSchema: z.ZodType<Settings> = z.object({
@@ -70,14 +76,18 @@ const settingsSchema: z.ZodType<Settings> = z.object({
     shiftKey: z.boolean(),
     metaKey: z.boolean(),
   }),
+  volume: z.number().min(SETTINGS_LIMITS.volume.min).max(SETTINGS_LIMITS.volume.max),
 });
 
 export const settingsSaveSpec: SaveSpec<Settings> = {
   key: 'plantao-de-ti.settings',
-  version: 1,
+  version: 2,
   schema: settingsSchema,
   createDefault: defaultSettings,
-  migrations: {},
+  migrations: {
+    // v2: efeitos sonoros (Etapa 11).
+    1: (data) => ({ ...(data as object), volume: DEFAULT_VOLUME }),
+  },
 };
 
 /** O evento corresponde ao atalho? (compara `code`, não `key`). */

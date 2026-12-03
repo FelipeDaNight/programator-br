@@ -2,6 +2,7 @@ import { SETTINGS_LIMITS } from '@core/saveSpecs';
 import { formatShortcut } from '@core/shortcuts';
 import { useGame } from '@state/gameStore';
 import { useSettings } from '@state/settingsStore';
+import { playSound } from '../audio/sounds';
 import { ShortcutSetting } from './ShortcutSetting';
 
 const CONTROLS: [string, string][] = [
@@ -23,6 +24,10 @@ export function PauseMenu() {
   const setMouseSensitivity = useSettings((s) => s.setMouseSensitivity);
   const resetSettings = useSettings((s) => s.resetSettings);
   const setExitFocusShortcut = useSettings((s) => s.setExitFocusShortcut);
+  const setVolume = useSettings((s) => s.setVolume);
+  const previewVolume = () => {
+    playSound('success');
+  };
   const controls: [string, string][] = [
     ...CONTROLS.slice(0, 4),
     [formatShortcut(settings.exitFocusShortcut), 'Sair do computador ou do rack'],
@@ -94,6 +99,24 @@ export function PauseMenu() {
               }}
             />
             <output>{settings.fov}°</output>
+          </label>
+          <label className="pause-setting">
+            <span>Volume dos efeitos</span>
+            <input
+              type="range"
+              min={SETTINGS_LIMITS.volume.min}
+              max={SETTINGS_LIMITS.volume.max}
+              step={0.05}
+              value={settings.volume}
+              onChange={(e) => {
+                setVolume(Number(e.target.value));
+              }}
+              onPointerUp={previewVolume}
+              onKeyUp={previewVolume}
+            />
+            <output>
+              {settings.volume > 0 ? `${Math.round(settings.volume * 100)}%` : 'Mudo'}
+            </output>
           </label>
           <ShortcutSetting
             label="Atalho para sair do computador"

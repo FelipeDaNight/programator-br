@@ -4,6 +4,7 @@ import { isRunComplete, startRun, stallReason, tick, type RunProgress } from '@c
 import type { CompletionResult } from '@core/progression';
 import { progressStore } from '@state/progressStore';
 import { useEffect, useRef, useState } from 'react';
+import { playSound } from '../audio/sounds';
 
 const TICK_MS = 1000;
 
@@ -19,14 +20,18 @@ export function useMissionRun(mission: Mission, content: GameContent, active: bo
 
   const finish = (hintsUsed: number) => {
     if (completion) return;
-    setCompletion(progressStore.getState().completeMission(content, mission.id, hintsUsed));
+    const result = progressStore.getState().completeMission(content, mission.id, hintsUsed);
+    setCompletion(result);
+    playSound(result.ok && result.promotedTo ? 'promotion' : 'success');
   };
 
   /** Aplica uma regra ao progresso; conclui a missão se ela terminou. */
   const update = (rule: (p: RunProgress) => RunProgress): RunProgress => {
-    const next = rule(ref.current);
+    const previous = ref.current;
+    const next = rule(previous);
     ref.current = next;
     setProgress(next);
+    if (next.feedback !== previous.feedback && next.feedback.length > 0) playSound('error');
     if (mission.stage !== 'demo' && isRunComplete(mission, next)) finish(next.hintsUsed);
     return next;
   };

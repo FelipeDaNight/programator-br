@@ -1,0 +1,11 @@
+# Finais de linha LF em todo sistema (o Prettier confere LF; no Windows, com
+# core.autocrlf=true, o checkout viraria CRLF e o `npm run check` falharia).
+* text=auto eol=lf
+
+# Binários: nunca converter.
+*.png binary
+*.jpg binary
+*.ico binary
+*.wasm binary
+*.glb binary
+*.woff2 binary

@@ -1,7 +1,7 @@
 /** Editor de código (Monaco). Carregado sob demanda: importe com React.lazy. */
 import Editor, { loader, type OnMount } from '@monaco-editor/react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { monaco } from './monaco';
+import { EDITOR_THEME, monaco } from './monaco';
 
 // Usa o Monaco do bundle em vez de baixar de uma CDN.
 loader.config({ monaco });
@@ -37,7 +37,7 @@ export default function CodeEditor({
   return (
     <Editor
       language="python"
-      theme="vs-dark"
+      theme={EDITOR_THEME}
       value={value}
       onChange={(next) => {
         onChange(next ?? '');

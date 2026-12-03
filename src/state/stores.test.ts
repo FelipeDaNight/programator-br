@@ -63,6 +63,8 @@ describe('settingsStore', () => {
     const store = createSettingsStore(storage);
     store.getState().setFov(200);
     store.getState().setMouseSensitivity(0);
+    store.getState().setVolume(1.5);
+    expect(store.getState().settings.volume).toBe(1);
     expect(store.getState().settings.fov).toBe(100);
     expect(store.getState().settings.mouseSensitivity).toBe(0.1);
     expect(storage.getItem(settingsSaveSpec.key)).toContain('"fov":100');

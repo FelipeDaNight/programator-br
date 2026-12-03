@@ -8,6 +8,7 @@ import { TerminalPlayground } from '@ui/debug/TerminalPlayground';
 import { BuildInfo } from '@ui/hud/BuildInfo';
 import { WorldHud } from '@ui/hud/WorldHud';
 import { PauseMenu } from '@ui/pause/PauseMenu';
+import { SceneErrorBoundary } from '@ui/SceneErrorBoundary';
 import { lazy, Suspense, useState } from 'react';
 
 /** A cena 3D (three.js + Rapier/WASM) é o maior pedaço do bundle: carrega sob demanda. */
@@ -27,9 +28,13 @@ export function App() {
 
   return (
     <div className="app">
-      <Suspense fallback={null}>
-        <World />
-      </Suspense>
+      <div className="scene" role="region" aria-label="Escritório em 3D">
+        <SceneErrorBoundary>
+          <Suspense fallback={null}>
+            <World />
+          </Suspense>
+        </SceneErrorBoundary>
+      </div>
       <WorldHud />
       <FocusLayer content={result.content} />
       <PauseMenu />

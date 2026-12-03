@@ -9,6 +9,7 @@ import { SPAWN, SPAWN_YAW } from './office/layout';
 import { Office } from './office/Office';
 import { Player } from './player/Player';
 import { PointerLock } from './PointerLock';
+import { RenderOnDemand } from './RenderOnDemand';
 
 /** Cena 3D: escritório + jogador em primeira pessoa. */
 export function World() {
@@ -39,6 +40,7 @@ export function World() {
       <PointerLock />
       <InteractionSystem />
       <FocusCamera />
+      <RenderOnDemand />
       {showFps && <Stats />}
     </Canvas>
   );

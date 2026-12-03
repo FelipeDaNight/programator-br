@@ -15,4 +15,16 @@ import 'monaco-editor/languages/definitions/python/register';
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 
+/**
+ * Tema escuro do jogo: o vs-dark com comentários mais claros (#6A9955, o verde
+ * do VS Code). O original (#608B4E) fica abaixo do contraste mínimo (4,5:1).
+ */
+export const EDITOR_THEME = 'plantao-dark';
+monaco.editor.defineTheme(EDITOR_THEME, {
+  base: 'vs-dark',
+  inherit: true,
+  rules: [{ token: 'comment', foreground: '6A9955' }],
+  colors: {},
+});
+
 export { monaco };

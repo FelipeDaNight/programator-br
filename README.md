@@ -8,6 +8,15 @@ Decisões de design e arquitetura: [`docs/DESIGN.md`](docs/DESIGN.md).
 ## Requisitos
 
 - Node.js 22+
+- Navegador com WebGL (Chrome, Edge ou Firefox atualizados, com aceleração de hardware ligada)
+
+No Windows, se o `npm run check` reclamar de formatação logo depois de clonar, os arquivos
+vieram com fim de linha CRLF. O `.gitattributes` evita isso em clones novos; num clone antigo,
+rode uma vez (descarta mudanças não salvas):
+
+```bash
+git rm --cached -r . -q && git reset --hard
+```
 
 ## Comandos
 
