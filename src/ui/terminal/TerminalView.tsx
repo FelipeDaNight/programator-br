@@ -26,6 +26,11 @@ export interface TerminalViewProps {
   /** Texto mostrado ao abrir. */
   welcome?: readonly string[];
   autoFocus?: boolean;
+  /**
+   * A tela está visível? Ao voltar a ficar visível (ex.: o jogador voltou ao
+   * computador), o cursor volta para a linha de comando.
+   */
+  active?: boolean;
   /** Chamado depois de cada comando. */
   onCommand?: (input: string) => void;
 }
@@ -49,6 +54,7 @@ export function TerminalView({
   explain,
   welcome = DEFAULT_WELCOME,
   autoFocus = true,
+  active = true,
   onCommand,
 }: TerminalViewProps) {
   const state = useSyncExternalStore(session.subscribe, session.getState);
@@ -78,6 +84,10 @@ export function TerminalView({
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [rows]);
+
+  useEffect(() => {
+    if (active && autoFocus) inputRef.current?.focus();
+  }, [active, autoFocus]);
 
   useLayoutEffect(() => {
     const cursor = pendingCursor.current;

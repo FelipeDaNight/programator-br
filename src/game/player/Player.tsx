@@ -1,4 +1,4 @@
-import { acceptsWorldInput } from '@core/gameMachine';
+import { acceptsWorldInput, isFocusMode } from '@core/gameMachine';
 import { gameStore } from '@state/gameStore';
 import { settingsStore } from '@state/settingsStore';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -129,6 +129,8 @@ export function Player({ spawn, spawnYaw = 0 }: PlayerProps) {
     const next = { x: position.x + move.x, y: position.y + move.y, z: position.z + move.z };
     rigidBody.setNextKinematicTranslation(next);
 
+    // No modo focado a câmera é da FocusCamera; o corpo fica parado onde estava.
+    if (isFocusMode(gameStore.getState().mode)) return;
     camera.position.set(next.x, next.y + EYE_OFFSET, next.z);
     camera.rotation.set(look.current.pitch, look.current.yaw, 0, 'YXZ');
   });

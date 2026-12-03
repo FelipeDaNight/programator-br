@@ -43,11 +43,14 @@ export function InteractionSystem() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.code !== 'KeyE' || event.repeat) return;
-      const { mode, target, showNotice } = gameStore.getState();
+      const { mode, target, showNotice, dispatch } = gameStore.getState();
       if (!acceptsWorldInput(mode) || !target) return;
       if (target.station) {
-        // A Etapa 7 troca isto pela entrada no modo focado.
-        showNotice(`${target.label}: o modo focado chega na Etapa 7.`);
+        // Por enquanto toda estação abre no modo livre; a Etapa 9 liga os chamados.
+        dispatch({
+          type: 'FOCUS',
+          focus: { targetId: target.id, station: target.station, missionId: null },
+        });
       } else if (target.message) {
         showNotice(target.message);
       }

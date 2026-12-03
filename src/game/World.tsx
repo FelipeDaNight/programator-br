@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { useGame } from '@state/gameStore';
 import { Suspense } from 'react';
+import { FocusCamera } from './focus/FocusCamera';
 import { InteractionSystem } from './interaction/InteractionSystem';
 import { SPAWN, SPAWN_YAW } from './office/layout';
 import { Office } from './office/Office';
@@ -37,6 +38,7 @@ export function World() {
 
       <PointerLock />
       <InteractionSystem />
+      <FocusCamera />
       {showFps && <Stats />}
     </Canvas>
   );

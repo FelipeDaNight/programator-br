@@ -179,14 +179,14 @@ export const fsTreeSchema: z.ZodType<FsTree> = z.lazy(() =>
   z.record(fsEntryName, z.union([z.string(), fsTreeSchema])),
 );
 
-const terminalState = z.object({
+export const terminalStateSchema = z.object({
   kind: z.literal('terminal'),
   user: z.string().regex(/^[a-z_][a-z0-9_-]*$/),
   cwd: absolutePath,
   fs: fsTreeSchema,
 });
 
-const pythonState = z.object({
+export const pythonStateSchema = z.object({
   kind: z.literal('python'),
   starterCode: z.string(),
 });
@@ -207,7 +207,7 @@ const networkHost = z.object({
   gateway: ipv4.optional(),
 });
 
-const networkState = z.object({
+export const networkStateSchema = z.object({
   kind: z.literal('network'),
   /** Host em que o terminal do jogador está aberto. */
   sessionHost: kebabId,
@@ -215,12 +215,23 @@ const networkState = z.object({
 });
 
 export const initialStateSchema = z.discriminatedUnion('kind', [
-  terminalState,
-  pythonState,
-  networkState,
+  terminalStateSchema,
+  pythonStateSchema,
+  networkStateSchema,
 ]);
 export type InitialState = z.infer<typeof initialStateSchema>;
 export type NetworkHost = z.infer<typeof networkHost>;
+
+/** Modo livre (sandbox) de cada estação: o que aparece ao usar o computador ou o rack sem chamado. */
+export const sandboxSchema = z.object({
+  /** Terminal da área de trabalho. */
+  terminal: terminalStateSchema,
+  /** Código inicial do editor de Python. */
+  python: pythonStateSchema,
+  /** Rede do escritório, aberta pelo rack. */
+  network: networkStateSchema,
+});
+export type Sandbox = z.infer<typeof sandboxSchema>;
 
 // ─── Estágios: demo, guiada, chamado ───────────────────────────────────────
 

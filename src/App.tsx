@@ -3,6 +3,7 @@ import { useGame } from '@state/gameStore';
 import { ContentErrorScreen } from '@ui/ContentErrorScreen';
 import { ContentDebugPanel } from '@ui/debug/ContentDebugPanel';
 import { PythonPlayground } from '@ui/debug/PythonPlayground';
+import { FocusLayer } from '@ui/focus/FocusLayer';
 import { TerminalPlayground } from '@ui/debug/TerminalPlayground';
 import { BuildInfo } from '@ui/hud/BuildInfo';
 import { WorldHud } from '@ui/hud/WorldHud';
@@ -30,6 +31,7 @@ export function App() {
         <World />
       </Suspense>
       <WorldHud />
+      <FocusLayer content={result.content} />
       <PauseMenu />
       <BuildInfo />
       {import.meta.env.DEV && paused && playground === null && (

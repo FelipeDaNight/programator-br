@@ -94,3 +94,29 @@ describe.each(missions.map((m) => [m.id, m] as const))('%s', (_id, mission) => {
     });
   }
 });
+
+describe('modo livre (content/sandbox.json)', () => {
+  const { sandbox } = result.content;
+
+  it('o terminal livre começa na pasta do estagiário, com arquivos para praticar', () => {
+    const { state, registry } = createMissionShell(sandbox.terminal);
+    const { lines } = execute(state, 'ls', registry);
+    expect(lines.map((l) => l.text).join(' ')).toContain('leia-me.txt');
+  });
+
+  it('a rede do rack dá para configurar e testar do zero', () => {
+    const { state, registry } = createMissionShell(sandbox.network);
+    let current = state;
+    const run = (input: string) => {
+      const out = execute(current, input, registry);
+      current = out.state;
+      return out.state.history.at(-1)?.exitCode;
+    };
+    expect(run('ping -c 1 192.168.1.20')).not.toBe(0);
+    expect(run('ip addr add 192.168.1.50/24 dev eth0')).toBe(0);
+    expect(run('ping -c 1 192.168.1.20')).toBe(0);
+    expect(run('ping -c 1 10.0.0.10')).not.toBe(0);
+    expect(run('ip route add default via 192.168.1.1')).toBe(0);
+    expect(run('ping -c 1 10.0.0.10')).toBe(0);
+  });
+});

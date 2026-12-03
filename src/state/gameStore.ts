@@ -32,6 +32,12 @@ export interface GameState {
   showFps: boolean;
 
   dispatch: (event: GameEvent) => void;
+  /**
+   * Sai do modo focado ("Sair" ou Alt+Q). Pede o pointer lock na hora: o clique
+   * ou a tecla é o gesto que o navegador exige, e o jogador volta a andar sem
+   * clicar de novo.
+   */
+  exitFocus: () => void;
   setTarget: (target: InteractTarget | null) => void;
   showNotice: (text: string) => void;
   clearNotice: (id: number) => void;
@@ -61,6 +67,12 @@ export function createGameStore() {
           ...(event.type === 'POINTER_LOCKED' && { pointerLockError: null }),
         });
       }
+    },
+    exitFocus: () => {
+      const { mode, requestPointerLock, dispatch } = get();
+      if (mode.kind !== 'entering_focus' && mode.kind !== 'focused') return;
+      requestPointerLock?.();
+      dispatch({ type: 'EXIT_FOCUS' });
     },
     setTarget: (target) => {
       const current = get().target;

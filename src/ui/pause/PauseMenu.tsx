@@ -1,6 +1,8 @@
 import { SETTINGS_LIMITS } from '@core/saveSpecs';
+import { formatShortcut } from '@core/shortcuts';
 import { useGame } from '@state/gameStore';
 import { useSettings } from '@state/settingsStore';
+import { ShortcutSetting } from './ShortcutSetting';
 
 const CONTROLS: [string, string][] = [
   ['W A S D', 'Andar'],
@@ -20,6 +22,12 @@ export function PauseMenu() {
   const setFov = useSettings((s) => s.setFov);
   const setMouseSensitivity = useSettings((s) => s.setMouseSensitivity);
   const resetSettings = useSettings((s) => s.resetSettings);
+  const setExitFocusShortcut = useSettings((s) => s.setExitFocusShortcut);
+  const controls: [string, string][] = [
+    ...CONTROLS.slice(0, 4),
+    [formatShortcut(settings.exitFocusShortcut), 'Sair do computador ou do rack'],
+    ...CONTROLS.slice(4),
+  ];
 
   if (!paused) return null;
 
@@ -46,7 +54,7 @@ export function PauseMenu() {
         <section>
           <h2>Controles</h2>
           <dl className="pause-controls">
-            {CONTROLS.map(([key, action]) => (
+            {controls.map(([key, action]) => (
               <div key={key}>
                 <dt>
                   <kbd>{key}</kbd>
@@ -87,6 +95,11 @@ export function PauseMenu() {
             />
             <output>{settings.fov}°</output>
           </label>
+          <ShortcutSetting
+            label="Atalho para sair do computador"
+            value={settings.exitFocusShortcut}
+            onChange={setExitFocusShortcut}
+          />
           <button type="button" className="pause-link" onClick={resetSettings}>
             Restaurar padrões
           </button>

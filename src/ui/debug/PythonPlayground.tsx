@@ -1,12 +1,12 @@
 import type { Mission } from '@core/content/schemas';
 import type { GameContent } from '@core/content/validateContent';
-import { explainPythonError, explainPythonOutcome } from '@core/pythonErrors';
 import { isPythonValidator, planPythonCheck, planPythonStep } from '@core/validators/python';
 import type { ValidatorResult } from '@core/validators/types';
-import type { PythonOutcome, PythonQuery, PythonResponse, PythonStatus } from '@sim/python';
+import type { PythonOutcome, PythonQuery } from '@sim/python';
 import { getPythonRunner } from '@state/pythonRunner';
 import { lazy, Suspense, useRef, useState, useSyncExternalStore } from 'react';
-import { STAGE_LABEL } from '../labels';
+import { PythonOutput } from '../code/PythonOutput';
+import { PYTHON_STATUS_LABEL, STAGE_LABEL } from '../labels';
 import { RichText } from '../RichText';
 
 /** Monaco é grande: só baixa quando esta tela abre. */
@@ -16,12 +16,6 @@ const FREE = 'livre';
 const FREE_CODE = '# Python livre: escreva e aperte Ctrl+Enter\nprint("Olá, plantão!")\n';
 
 type PythonMission = Mission & { initialState: { kind: 'python' } };
-
-const STATUS_LABEL: Record<PythonStatus, string> = {
-  loading: 'Carregando o Python… (na primeira vez pode levar alguns segundos)',
-  ready: 'Python pronto',
-  failed: 'O Python não carregou',
-};
 
 /** Código inicial: o da missão, ou o último passo da demonstração. */
 function initialCode(mission: PythonMission | null): string {
@@ -106,7 +100,9 @@ export function PythonPlayground({
     <div className="playground" role="dialog" aria-label="Python de teste">
       <header className="playground-bar">
         <strong>Python de teste</strong>
-        <small className={`python-status python-status--${status}`}>{STATUS_LABEL[status]}</small>
+        <small className={`python-status python-status--${status}`}>
+          {PYTHON_STATUS_LABEL[status]}
+        </small>
         <select
           value={selected}
           onChange={(e) => {
@@ -143,7 +139,7 @@ export function PythonPlayground({
               <CodeEditor value={code} onChange={updateCode} onRun={() => void run()} />
             </Suspense>
           </div>
-          <OutputPanel output={output} content={content} />
+          <PythonOutput outcome={output?.outcome ?? null} content={content} />
         </div>
         {mission && (
           <aside className="playground-status">
@@ -174,39 +170,6 @@ export function PythonPlayground({
           </aside>
         )}
       </div>
-    </div>
-  );
-}
-
-function OutputPanel({ output, content }: { output: Output | null; content: GameContent }) {
-  if (!output) {
-    return <pre className="python-output python-output--empty">A saída aparece aqui.</pre>;
-  }
-  const { outcome } = output;
-  if (outcome.kind !== 'done') {
-    return (
-      <div className="python-output">
-        <p className="python-explain">
-          <RichText text={explainPythonOutcome(outcome, content.errorExplanations)} />
-        </p>
-      </div>
-    );
-  }
-  const { stdout, error }: PythonResponse = outcome.response;
-  return (
-    <div className="python-output" role="log">
-      {stdout && <pre>{stdout}</pre>}
-      {error && (
-        <>
-          <pre className="python-traceback">{error.traceback}</pre>
-          {explainPythonError(error, content.errorExplanations).map((line, i) => (
-            <p key={i} className="python-explain">
-              ↳ <RichText text={line} />
-            </p>
-          ))}
-        </>
-      )}
-      {!stdout && !error && <pre className="python-output--empty">(nenhuma saída)</pre>}
     </div>
   );
 }

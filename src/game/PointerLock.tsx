@@ -9,6 +9,7 @@ const RETRY_MESSAGE =
  * Liga o pointer lock do navegador à máquina de estados.
  * - Registra no store a função que a UI chama no botão "Jogar".
  * - Traduz `pointerlockchange` em POINTER_LOCKED / POINTER_UNLOCKED.
+ * - Solta o mouse ao entrar no modo focado.
  * - F3 liga/desliga o medidor de FPS.
  */
 export function PointerLock() {
@@ -46,11 +47,23 @@ export function PointerLock() {
       }
     };
 
+    // Entrou no modo focado: solta o mouse para usar a tela do computador.
+    const unsubscribe = gameStore.subscribe((state, previous) => {
+      if (
+        state.mode.kind === 'entering_focus' &&
+        previous.mode.kind !== 'entering_focus' &&
+        document.pointerLockElement === canvas
+      ) {
+        document.exitPointerLock();
+      }
+    });
+
     setPointerLockRequester(request);
     window.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerlockchange', onChange);
     document.addEventListener('pointerlockerror', onError);
     return () => {
+      unsubscribe();
       setPointerLockRequester(null);
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerlockchange', onChange);

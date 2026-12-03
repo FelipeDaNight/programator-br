@@ -27,3 +27,39 @@ export const PALETTE = {
 /** Onde o jogador começa (no piso) e para onde olha (0 = -Z, em direção às mesas). */
 export const SPAWN: [number, number, number] = [0, 0, 3.6];
 export const SPAWN_YAW = 0;
+
+type Vec3 = [number, number, number];
+
+/** Centro (no piso) de cada mesa e do rack. */
+export const PLACES = {
+  myDesk: [-2.2, 0, -1.6] as Vec3,
+  ritaDesk: [0, 0, -1.6] as Vec3,
+  spareDesk: [2.2, 0, -1.6] as Vec3,
+  rack: [5.2, 0, -4.4] as Vec3,
+};
+
+/** Superfície que a câmera enquadra no modo focado. */
+export interface FocusAnchor {
+  /** Centro da superfície. */
+  center: Vec3;
+  /** Direção (unitária) para onde a superfície olha; a câmera fica desse lado. */
+  normal: Vec3;
+  /** Altura a enquadrar, em metros (um pouco menor que a real, para a tela encher a vista). */
+  height: number;
+}
+
+/** Âncoras por id do objeto interativo. Medidas batem com Computer e NetworkRack. */
+export const FOCUS_ANCHORS: Readonly<Record<string, FocusAnchor>> = {
+  'workstation-main': {
+    // Tela do monitor: 0,36 m acima do tampo (0,75 m), frente a 0,175 m do centro da mesa.
+    center: [PLACES.myDesk[0], 1.11, PLACES.myDesk[2] - 0.174],
+    normal: [0, 0, 1],
+    height: 0.3,
+  },
+  'rack-main': {
+    // Frente do rack (0,45 m do centro), enquadrando os equipamentos.
+    center: [PLACES.rack[0], 0.95, PLACES.rack[2] + 0.452],
+    normal: [0, 0, 1],
+    height: 1.35,
+  },
+};

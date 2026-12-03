@@ -37,6 +37,7 @@ const raw: RawContent = {
   balance: { file: 'content/balance.json', data: readJson(join(root, 'content/balance.json')) },
   ranks: { file: 'content/ranks.json', data: readJson(join(root, 'content/ranks.json')) },
   errors: collect('content/errors', false),
+  sandbox: { file: 'content/sandbox.json', data: readJson(join(root, 'content/sandbox.json')) },
 };
 
 const result = validateContent(raw);

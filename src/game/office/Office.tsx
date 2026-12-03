@@ -2,7 +2,7 @@ import { RigidBody } from '@react-three/rapier';
 import { Interactable } from '../interaction/Interactable';
 import { Block } from './Block';
 import { Chair, Computer, Desk, Plant } from './Furniture';
-import { PALETTE } from './layout';
+import { PALETTE, PLACES } from './layout';
 import { NetworkRack } from './NetworkRack';
 import { Printer } from './Printer';
 import { Room } from './Room';
@@ -14,32 +14,32 @@ export function Office() {
       <Room />
 
       {/* Sua mesa (estação de trabalho interativa) */}
-      <Desk position={[-2.2, 0, -1.6]} />
+      <Desk position={PLACES.myDesk} />
       <Interactable id="workstation-main" label="Usar computador" station="workstation">
-        <Computer position={[-2.2, 0, -1.6]} on />
+        <Computer position={PLACES.myDesk} on />
       </Interactable>
-      <Chair position={[-2.2, 0, -0.85]} />
+      <Chair position={[PLACES.myDesk[0], 0, -0.85]} />
 
       {/* Mesa da Rita */}
-      <Desk position={[0, 0, -1.6]} />
+      <Desk position={PLACES.ritaDesk} />
       <Interactable
         id="computer-rita"
         label="Olhar o computador da Rita"
         station={null}
         message="Tela bloqueada. A Rita foi buscar um café."
       >
-        <Computer position={[0, 0, -1.6]} on />
+        <Computer position={PLACES.ritaDesk} on />
       </Interactable>
-      <Chair position={[0, 0, -0.85]} />
+      <Chair position={[PLACES.ritaDesk[0], 0, -0.85]} />
 
       {/* Mesa vazia */}
-      <Desk position={[2.2, 0, -1.6]} />
-      <Computer position={[2.2, 0, -1.6]} on={false} />
-      <Chair position={[2.2, 0, -0.85]} />
+      <Desk position={PLACES.spareDesk} />
+      <Computer position={PLACES.spareDesk} on={false} />
+      <Chair position={[PLACES.spareDesk[0], 0, -0.85]} />
 
       {/* Rack de rede no canto do fundo */}
       <Interactable id="rack-main" label="Abrir rack de rede" station="rack">
-        <NetworkRack position={[5.2, 0, -4.4]} />
+        <NetworkRack position={PLACES.rack} />
       </Interactable>
 
       {/* Impressora encostada na parede esquerda */}

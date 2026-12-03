@@ -2,7 +2,8 @@ import { getBundledContent } from '@core/content/bundledContent';
 import type { GameContent } from '@core/content/validateContent';
 import { createMemoryStorage } from '@core/save';
 import { progressSaveSpec, settingsSaveSpec } from '@core/saveSpecs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { createGameStore } from './gameStore';
 import { createProgressStore } from './progressStore';
 import { createSettingsStore } from './settingsStore';
 
@@ -64,5 +65,34 @@ describe('settingsStore', () => {
     expect(store.getState().settings.mouseSensitivity).toBe(0.1);
     expect(storage.getItem(settingsSaveSpec.key)).toContain('"fov":100');
     expect(createSettingsStore(storage).getState().settings.fov).toBe(100);
+  });
+});
+
+describe('gameStore: modo focado', () => {
+  const focus = { targetId: 'workstation-main', station: 'workstation', missionId: null } as const;
+
+  it('sair pede o pointer lock na hora (o clique/tecla é o gesto) e começa a volta da câmera', () => {
+    const store = createGameStore();
+    const request = vi.fn();
+    store.getState().setPointerLockRequester(request);
+    store.getState().dispatch({ type: 'POINTER_LOCKED' });
+    store.getState().setTarget({ id: 'workstation-main', label: 'Usar', station: 'workstation' });
+    store.getState().dispatch({ type: 'FOCUS', focus });
+    expect(store.getState().target).toBeNull();
+    store.getState().dispatch({ type: 'CAMERA_ARRIVED', pointerLocked: false });
+    expect(store.getState().mode.kind).toBe('focused');
+
+    store.getState().exitFocus();
+    expect(request).toHaveBeenCalledOnce();
+    expect(store.getState().mode).toEqual({ kind: 'exiting_focus', focus });
+  });
+
+  it('fora do foco, sair não faz nada', () => {
+    const store = createGameStore();
+    const request = vi.fn();
+    store.getState().setPointerLockRequester(request);
+    store.getState().exitFocus();
+    expect(request).not.toHaveBeenCalled();
+    expect(store.getState().mode.kind).toBe('paused');
   });
 });

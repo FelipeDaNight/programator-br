@@ -145,4 +145,18 @@ describe('validateContent detecta problemas', () => {
     raw.balance.data = { stages: { demo: { xp: -1 } } };
     expect(issuesOf(raw).some((i) => i.startsWith('content/balance.json'))).toBe(true);
   });
+
+  it('modo livre com o terminal da rede num host que não existe', () => {
+    const raw = rawCopy();
+    ((raw.sandbox.data as Json).network as Json).sessionHost = 'pc-fantasma';
+    expect(issuesOf(raw)).toEqual([
+      'content/sandbox.json: network: sessionHost "pc-fantasma" não está na lista de hosts.',
+    ]);
+  });
+
+  it('modo livre faltando', () => {
+    const raw = rawCopy();
+    raw.sandbox.data = undefined;
+    expect(issuesOf(raw).some((i) => i.startsWith('content/sandbox.json'))).toBe(true);
+  });
 });

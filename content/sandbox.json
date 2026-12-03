@@ -1,0 +1,68 @@
+{
+  "terminal": {
+    "kind": "terminal",
+    "user": "estagiario",
+    "cwd": "/home/estagiario",
+    "fs": {
+      "home": {
+        "estagiario": {
+          "leia-me.txt": "Terminal livre: crie, mova e apague à vontade. Nada aqui conta para os chamados.",
+          "documentos": {
+            "manual-impressora.txt": "Se a impressora travar, desligue, espere 10 segundos e ligue de novo.",
+            "ramais.txt": "Rita 2201\nMarcos 2202\nJoana 2203\nCarlos 2204"
+          },
+          "downloads": {
+            "foto-ferias.jpg": "(imagem)",
+            "planilha-final-v2.xlsx": "(planilha)",
+            "planilha-final-v3.xlsx": "(planilha)"
+          },
+          "logs": {
+            "app.log": "INFO sistema iniciado\nINFO usuário rita entrou",
+            "erro.log": "ERROR falha ao conectar no servidor de arquivos"
+          }
+        }
+      }
+    }
+  },
+  "python": {
+    "kind": "python",
+    "starterCode": "# Python livre: escreva e aperte Ctrl+Enter para executar.\n# Nada aqui conta para os chamados.\n\nnome = \"plantão\"\nprint(\"Olá,\", nome)\n"
+  },
+  "network": {
+    "kind": "network",
+    "sessionHost": "pc-bancada",
+    "hosts": [
+      {
+        "id": "pc-bancada",
+        "name": "PC da bancada",
+        "kind": "pc",
+        "interfaces": [{ "name": "eth0", "segment": "lan-escritorio" }]
+      },
+      {
+        "id": "srv-impressao",
+        "name": "Servidor de impressão",
+        "kind": "server",
+        "interfaces": [
+          { "name": "eth0", "address": "192.168.1.20/24", "segment": "lan-escritorio" }
+        ],
+        "gateway": "192.168.1.1"
+      },
+      {
+        "id": "roteador",
+        "name": "Roteador",
+        "kind": "router",
+        "interfaces": [
+          { "name": "eth0", "address": "192.168.1.1/24", "segment": "lan-escritorio" },
+          { "name": "eth1", "address": "10.0.0.1/24", "segment": "lan-datacenter" }
+        ]
+      },
+      {
+        "id": "srv-arquivos",
+        "name": "Servidor de arquivos",
+        "kind": "server",
+        "interfaces": [{ "name": "eth0", "address": "10.0.0.10/24", "segment": "lan-datacenter" }],
+        "gateway": "10.0.0.1"
+      }
+    ]
+  }
+}

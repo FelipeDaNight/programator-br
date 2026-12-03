@@ -102,6 +102,35 @@ exploring → entering_focus → focused(taskType, missionId | null) → exiting
   conhece âncoras; adicionar SQL ou hardware não mexe no sistema de câmera.
 - `missionId: null` = **modo livre** (sandbox) daquela estação.
 
+### Implementação (Etapas 7 e 8)
+
+- `src/core/gameMachine.ts`: estados `entering_focus | focused | exiting_focus` com `focus`
+  (`targetId`, `station`, `missionId`). Eventos `FOCUS`, `EXIT_FOCUS` e `CAMERA_ARRIVED`
+  (com `pointerLocked`). No foco, perder ou ganhar o pointer lock não muda o estado.
+- Sair (`gameStore.exitFocus`) pede o pointer lock **na hora**: o clique em "Sair" ou o
+  Alt+Q é o gesto que o navegador exige, e o jogador volta a andar sem clicar de novo. Se o
+  navegador recusar, a volta da câmera termina na pausa ("Clique para jogar").
+- `src/game/focus/FocusCamera.tsx`: interpola posição (lerp) e rotação (slerp) com
+  easing cúbico em `FOCUS_SECONDS` (0,4 s; instantâneo com `prefers-reduced-motion`). A âncora
+  (`FOCUS_ANCHORS` em `office/layout.ts`) é centro + normal + altura a enquadrar; a
+  distância sai do FOV, então a tela enche a vista com qualquer FOV configurado. No foco o
+  `Player` não escreve na câmera.
+- `src/game/PointerLock.tsx` solta o mouse ao entrar no foco.
+- `src/ui/focus/views.ts`: registro `Record<Station, componente>`: o TypeScript obriga a
+  ter uma tela para cada estação do schema. `FocusLayer` mostra a tela só com a câmera
+  parada (`focused`), escuta o atalho na fase de captura (antes do Monaco e do terminal) e
+  mantém montadas, escondidas, as telas já abertas: o terminal, o código e a rede ficam como
+  o jogador deixou **enquanto o jogo estiver aberto** (salvar entre sessões fica para depois).
+- Estações: `workstation` → área de trabalho (`src/ui/desktop/`) com Chamados (lista só de
+  leitura: status, solicitante e motivo do bloqueio), Terminal livre e Python livre;
+  `rack` → console do rack (`src/ui/rack/`) com o terminal na rede do escritório e a lista
+  de equipamentos.
+- Estado inicial do modo livre em `content/sandbox.json` (validado pelo mesmo schema dos
+  `initialState` das missões).
+- Atalho de saída configurável no menu de pausa (`src/core/shortcuts.ts`): recusa tecla
+  sozinha (seria digitada), Esc (é do editor), Ctrl/Cmd+W/T/N/Q (o navegador não deixa
+  interceptar), Ctrl+C/V/X/A/Z/L... (terminal e editor) e F3/F5/F11/F12.
+
 ## Terminal
 
 - Componente React próprio: histórico (↑/↓), autocompletar (Tab), comando `ajuda`.
@@ -271,6 +300,7 @@ content/
   concepts/<id>.json           uma página do Manual do Técnico por conceito
   missions/<trilha>/<id>.json  uma missão; o nome do arquivo é igual ao id
   errors/<área>.json           explicação em português de cada erro (terminal, rede...)
+  sandbox.json                 estado inicial do modo livre (terminal, Python, rede do rack)
 ```
 
 `npm run validate:content` (também no `prebuild` e no `npm run check`) valida schemas,
@@ -301,8 +331,8 @@ chamados de Estagiário.
 4. Simulador de rede ✅
 5. Python no worker ✅
 6. Mundo em primeira pessoa ✅ (feita antes da 3, a pedido)
-7. Sistema de foco
-8. Telas + modo livre (marco jogável)
+7. Sistema de foco ✅
+8. Telas + modo livre (marco jogável) ✅
 9. Fluxos de estágio (demo, guiada, chamado)
 10. Conteúdo final, manual, promoção, E2E
 11. Acabamento

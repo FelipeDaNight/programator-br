@@ -10,6 +10,7 @@ import {
   missionSchema,
   npcSchema,
   ranksSchema,
+  sandboxSchema,
   type Balance,
   type Concept,
   type ErrorExplanations,
@@ -20,6 +21,7 @@ import {
   type ValidatorType,
   type Npc,
   type Rank,
+  type Sandbox,
 } from './schemas';
 
 z.config(z.locales.ptBR());
@@ -33,6 +35,8 @@ export interface RawContent {
   ranks: { file: string; data: unknown };
   /** content/errors/*.json: explicações dos erros, juntadas num só mapa. */
   errors: Record<string, unknown>;
+  /** content/sandbox.json: estado inicial do modo livre de cada estação. */
+  sandbox: { file: string; data: unknown };
 }
 
 export interface GameContent {
@@ -45,6 +49,7 @@ export interface GameContent {
   balance: Balance;
   /** Código do erro (ou `código.variação`, ou `_hint.*`) → explicação em português. */
   errorExplanations: ErrorExplanations;
+  sandbox: Sandbox;
 }
 
 /** Chaves extras obrigatórias em content/errors, além de um texto por código de erro. */
@@ -191,6 +196,15 @@ export function validateContent(raw: RawContent): ContentResult {
   const balance = parseSingle(raw.balance, balanceSchema, issues);
   const ranks = parseSingle(raw.ranks, ranksSchema, issues);
   const errorExplanations = mergeErrorFiles(raw.errors, issues);
+  const sandbox = parseSingle(raw.sandbox, sandboxSchema, issues);
+  const sessionHostIssue = (state: { sessionHost: string; hosts: { id: string }[] }) =>
+    state.hosts.some((h) => h.id === state.sessionHost)
+      ? null
+      : `sessionHost "${state.sessionHost}" não está na lista de hosts.`;
+  if (sandbox) {
+    const problem = sessionHostIssue(sandbox.network);
+    if (problem) issues.push({ file: raw.sandbox.file, message: `network: ${problem}` });
+  }
 
   if (ranks) {
     const seen = new Set<string>();
@@ -245,10 +259,8 @@ export function validateContent(raw: RawContent): ContentResult {
       }
     }
     if (mission.initialState.kind === 'network') {
-      const hostIds = mission.initialState.hosts.map((h) => h.id);
-      if (!hostIds.includes(mission.initialState.sessionHost)) {
-        ref(`sessionHost "${mission.initialState.sessionHost}" não está na lista de hosts.`);
-      }
+      const problem = sessionHostIssue(mission.initialState);
+      if (problem) ref(problem);
     }
   }
 
@@ -267,7 +279,7 @@ export function validateContent(raw: RawContent): ContentResult {
     }
   }
 
-  if (issues.length > 0 || !balance || !ranks) {
+  if (issues.length > 0 || !balance || !ranks || !sandbox) {
     return { ok: false, issues };
   }
 
@@ -282,6 +294,7 @@ export function validateContent(raw: RawContent): ContentResult {
       ranks,
       balance,
       errorExplanations,
+      sandbox,
     },
   };
 }
