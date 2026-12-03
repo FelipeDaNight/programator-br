@@ -90,7 +90,7 @@ export function checkGuidedStep(
   for (const mistake of step.commonMistakes) {
     if (!isShellValidator(mistake.detector)) continue;
     if (checkValidators([mistake.detector], state)[0]?.passed) {
-      return mistakeResult(mistake.message, step.validator.concept);
+      return mistakeResult(mistake.message, mistake.concept ?? step.validator.concept);
     }
   }
   const validators = steps

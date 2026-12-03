@@ -238,7 +238,7 @@ export function planPythonStep(step: GuidedStep): PythonCheck<ValidatorResult> {
       if (!main) return fail('Este passo não é de Python.');
       const [result, ...detected] = check.interpret(response);
       const mistake = mistakes.find((_m, i) => detected[i]?.passed);
-      if (mistake) return mistakeResult(mistake.message, main.concept);
+      if (mistake) return mistakeResult(mistake.message, mistake.concept ?? main.concept);
       return result ?? fail('Passo inválido.');
     },
   };

@@ -1330,3 +1330,158 @@ kbd {
 .terminal-input::placeholder {
   color: #6b7280;
 }
+
+/* ─── Manual do Técnico (Etapa 10) ──────────────────────────────────────── */
+
+.mission-feedback .mission-link {
+  white-space: nowrap;
+}
+
+.manual {
+  position: fixed;
+  top: 66px;
+  right: 30px;
+  bottom: 30px;
+  z-index: 12;
+  width: min(420px, calc(100vw - 60px));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  background: #0b1220;
+  color: #e5e7eb;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 55%);
+  animation: manual-in 0.15s ease-out;
+}
+
+@keyframes manual-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manual {
+    animation: none;
+  }
+}
+
+.manual-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 10px 16px;
+  border-bottom: 1px solid #1f2937;
+}
+
+.manual-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  outline: none;
+}
+
+.manual-back,
+.manual-close,
+.manual-entry {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #1e293b;
+  cursor: pointer;
+}
+
+.manual-back,
+.manual-close {
+  padding: 4px 10px;
+}
+
+.manual-back:hover,
+.manual-close:hover,
+button.manual-entry:hover {
+  background: #334155;
+}
+
+.manual-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 16px;
+}
+
+.manual-intro,
+.manual-locked {
+  margin: 0 0 12px;
+  color: #9ca3af;
+}
+
+.manual-group h3,
+.manual-page h3 {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #93c5fd;
+}
+
+.manual-group ul,
+.manual-mistakes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.manual-entry {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  text-align: left;
+}
+
+.manual-entry--locked {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: default;
+  color: #64748b;
+  border-style: dashed;
+  background: transparent;
+}
+
+.manual-page p {
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.manual-code {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #020617;
+  overflow-x: auto;
+  font-size: 13px;
+}
+
+.manual-mistakes li {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #1e293b;
+}
+
+.manual-mistakes li p {
+  margin: 0;
+}
+
+.manual-mistakes li p + p {
+  margin-top: 4px;
+  color: #86efac;
+}
+
+.mission-complete .balloon {
+  margin: 8px 0 12px;
+  text-align: left;
+}

@@ -65,6 +65,21 @@
             ]
           },
           "message": "Sua função devolveu a soma (24), não a média. Falta dividir pela quantidade de notas."
+        },
+        {
+          "detector": {
+            "type": "python_tests",
+            "function": "calcular_media",
+            "cases": [
+              {
+                "args": [[7, 8, 9]],
+                "expected": 2.3333333,
+                "tolerance": 0.001
+              }
+            ]
+          },
+          "message": "Sua função parou na primeira nota (7 ÷ 3): o `return` ficou dentro do `for`. Ele precisa ficar alinhado com o `for`, não dentro dele.",
+          "concept": "py.return"
         }
       ]
     },

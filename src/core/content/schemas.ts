@@ -259,6 +259,8 @@ const commonMistake = z.object({
   /** Quando este validador PASSA, o jogador cometeu o erro descrito. */
   detector: validatorSchema,
   message: z.string().min(1),
+  /** Página do manual do aviso; sem ele, vale o conceito do validador do passo. */
+  concept: conceptIdSchema.optional(),
 });
 
 export const guidedStepSchema = z.object({
@@ -365,6 +367,8 @@ export const ranksSchema = z
       id: rankIdSchema,
       title: z.string().min(1),
       xpRequired: z.number().int().nonnegative(),
+      /** O que a mentora diz ao promover o jogador a este cargo. */
+      promotion: z.string().min(1).optional(),
     }),
   )
   .min(1)

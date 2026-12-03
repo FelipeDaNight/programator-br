@@ -1,6 +1,17 @@
 import type { Balance, Mission } from './content/schemas';
 import type { ValidatorResult } from './validators/types';
 
+/** Aviso de uma conferência que falhou, com o conceito para "Ver no manual". */
+export interface Feedback {
+  message: string;
+  concept?: string;
+}
+
+const toFeedback = (result: ValidatorResult): Feedback =>
+  result.concept
+    ? { message: result.message, concept: result.concept }
+    : { message: result.message };
+
 /**
  * Andamento de uma missão aberta (prática guiada ou chamado), sem React.
  * A UI roda os validadores e chama estas funções com o resultado.
@@ -19,8 +30,8 @@ export interface RunProgress {
   hintsUsed: number;
   /** Guiada: passos com a dica aberta. Chamado: quantas dicas foram abertas, em ordem. */
   revealed: readonly number[];
-  /** Mensagens da última conferência que falhou (vazio = nada a mostrar). */
-  feedback: readonly string[];
+  /** Avisos da última conferência que falhou (vazio = nada a mostrar). */
+  feedback: readonly Feedback[];
   /** O jogador fechou a oferta de ajuda (volta a aparecer no próximo passo). */
   helpDismissed: boolean;
 }
@@ -81,10 +92,10 @@ export function recordGuidedCheck(progress: RunProgress, check: GuidedCheck): Ru
 
   if (passedCount > 0) {
     const next = advanced(progress, progress.current + passedCount);
-    return failure?.mistake ? { ...next, feedback: [failure.message] } : next;
+    return failure?.mistake ? { ...next, feedback: [toFeedback(failure)] } : next;
   }
   if (failure && (failure.mistake || check.attempt)) {
-    return { ...progress, errors: progress.errors + 1, feedback: [failure.message] };
+    return { ...progress, errors: progress.errors + 1, feedback: [toFeedback(failure)] };
   }
   return progress;
 }
@@ -99,11 +110,9 @@ export function recordChallengeCheck(
 ): RunProgress {
   const failed = results.filter((r) => !r.passed);
   if (failed.length === 0) return advanced(progress, 1);
-  return {
-    ...progress,
-    errors: progress.errors + 1,
-    feedback: [...new Set(failed.map((r) => r.message))],
-  };
+  // Uma mensagem por aviso, mesmo que dois validadores repitam o texto.
+  const byMessage = new Map(failed.map((r) => [r.message, toFeedback(r)]));
+  return { ...progress, errors: progress.errors + 1, feedback: [...byMessage.values()] };
 }
 
 /** Abre a dica do passo atual (guiada). Abrir de novo a mesma não conta. */

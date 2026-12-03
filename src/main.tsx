@@ -1,4 +1,5 @@
 import { gameStore } from '@state/gameStore';
+import { manualStore } from '@state/manualStore';
 import { missionStore } from '@state/missionStore';
 import { progressStore } from '@state/progressStore';
 import { StrictMode } from 'react';
@@ -13,7 +14,7 @@ if (!rootElement) {
 
 if (import.meta.env.DEV) {
   // Só em desenvolvimento: stores à mão no console do navegador (window.__plantao).
-  Object.assign(window, { __plantao: { gameStore, missionStore, progressStore } });
+  Object.assign(window, { __plantao: { gameStore, manualStore, missionStore, progressStore } });
 }
 
 createRoot(rootElement).render(

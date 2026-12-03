@@ -40,7 +40,17 @@
         "nodeType": "dir",
         "concept": "sh.mkdir"
       },
-      "hint": "Use `mkdir` seguido do nome da pasta, tudo em minúsculas."
+      "hint": "Use `mkdir` seguido do nome da pasta, tudo em minúsculas.",
+      "commonMistakes": [
+        {
+          "detector": {
+            "type": "fs_exists",
+            "path": "/home/estagiario/Logs",
+            "nodeType": "dir"
+          },
+          "message": "Você criou `Logs` com L maiúsculo. No Linux, `Logs` e `logs` são pastas diferentes: crie `logs`, tudo minúsculo."
+        }
+      ]
     },
     {
       "id": "mover-logs",

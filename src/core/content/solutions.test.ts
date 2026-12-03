@@ -16,7 +16,8 @@ import { getBundledContent } from './bundledContent';
 
 const result = getBundledContent();
 if (!result.ok) throw new Error('conteúdo inválido');
-const missions = result.content.missions.filter((m) => isShellState(m.initialState));
+const content = result.content;
+const missions = content.missions.filter((m) => isShellState(m.initialState));
 
 function shellOf(initial: (typeof missions)[number]['initialState']) {
   if (!isShellState(initial)) throw new Error('missão sem terminal');
@@ -118,5 +119,62 @@ describe('modo livre (content/sandbox.json)', () => {
     expect(run('ping -c 1 10.0.0.10')).not.toBe(0);
     expect(run('ip route add default via 192.168.1.1')).toBe(0);
     expect(run('ping -c 1 10.0.0.10')).toBe(0);
+  });
+});
+
+describe('erros comuns do terminal e da rede são reconhecidos (e a correção sugerida funciona)', () => {
+  function guidedOf(id: string) {
+    const mission = content.missionsById.get(id);
+    if (mission?.stage !== 'guided') throw new Error(`${id} não é guiada`);
+    return mission;
+  }
+  function stateAfter(id: string, commands: string[]): ShellState {
+    const mission = guidedOf(id);
+    return runAll(
+      mission.initialState,
+      commands.map((input) => ({ input })),
+    );
+  }
+
+  it('term-02: pasta Logs com maiúscula', () => {
+    const check = checkGuidedStep(
+      guidedOf('term-02-guided').steps,
+      0,
+      stateAfter('term-02-guided', ['mkdir Logs']),
+    );
+    expect(check.mistake).toBe(true);
+    expect(check.message).toContain('L maiúsculo');
+  });
+
+  it('net-02: IP sem máscara vira /32', () => {
+    const steps = guidedOf('net-02-guided').steps;
+    const check = checkGuidedStep(
+      steps,
+      0,
+      stateAfter('net-02-guided', ['ip addr add 192.168.1.11 dev eth0']),
+    );
+    expect(check.mistake).toBe(true);
+    expect(check.message).toContain('/24');
+    const fixed = stateAfter('net-02-guided', [
+      'ip addr add 192.168.1.11 dev eth0',
+      'ip addr del 192.168.1.11/32 dev eth0',
+      'ip addr add 192.168.1.11/24 dev eth0',
+    ]);
+    expect(checkGuidedStep(steps, 0, fixed).passed).toBe(true);
+  });
+
+  it('net-02: gateway apontando para o servidor de impressão', () => {
+    const steps = guidedOf('net-02-guided').steps;
+    const base = ['ip addr add 192.168.1.11/24 dev eth0', 'ping -c 1 192.168.1.20'];
+    const wrong = stateAfter('net-02-guided', [...base, 'ip route add default via 192.168.1.20']);
+    const check = checkGuidedStep(steps, 2, wrong);
+    expect(check.mistake).toBe(true);
+    expect(check.message).toContain('servidor de impressão');
+    const fixed = stateAfter('net-02-guided', [
+      ...base,
+      'ip route add default via 192.168.1.20',
+      'ip route replace default via 192.168.1.1',
+    ]);
+    expect(checkGuidedStep(steps, 2, fixed).passed).toBe(true);
   });
 });

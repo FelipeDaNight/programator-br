@@ -4,6 +4,7 @@ import { createMemoryStorage } from '@core/save';
 import { progressSaveSpec, settingsSaveSpec } from '@core/saveSpecs';
 import { describe, expect, it, vi } from 'vitest';
 import { createGameStore } from './gameStore';
+import { createManualStore } from './manualStore';
 import { createMissionStore } from './missionStore';
 import { createProgressStore } from './progressStore';
 import { createSettingsStore } from './settingsStore';
@@ -131,5 +132,19 @@ describe('missionStore', () => {
     store.getState().restartMission('term-01-demo');
     store.getState().restartMission('term-01-demo');
     expect(store.getState().attempts['term-01-demo']).toBe(2);
+  });
+});
+
+describe('manualStore', () => {
+  it('abre no índice ou numa página; o botão alterna e reabre no índice', () => {
+    const store = createManualStore();
+    store.getState().show('sh.mv');
+    expect(store.getState()).toMatchObject({ isOpen: true, conceptId: 'sh.mv' });
+    store.getState().toggle();
+    expect(store.getState().isOpen).toBe(false);
+    store.getState().toggle();
+    expect(store.getState()).toMatchObject({ isOpen: true, conceptId: null });
+    store.getState().close();
+    expect(store.getState().isOpen).toBe(false);
   });
 });

@@ -6,6 +6,7 @@ import { formatShortcut } from '@core/shortcuts';
 import { gameStore, useGame } from '@state/gameStore';
 import { settingsStore, useSettings } from '@state/settingsStore';
 import { useEffect, useState } from 'react';
+import { ManualDrawer } from '../manual/ManualDrawer';
 import { FOCUS_VIEWS } from './views';
 
 /**
@@ -63,6 +64,7 @@ export function FocusLayer({ content }: { content: GameContent }) {
           </div>
         );
       })}
+      {visibleStation && <ManualDrawer content={content} />}
     </>
   );
 }

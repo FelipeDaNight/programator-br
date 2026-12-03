@@ -6,7 +6,9 @@ import {
   completeMission,
   computeReward,
   emptyProgress,
+  conceptTeacher,
   learnedConcepts,
+  seenConcepts,
   missionStatus,
   nextRank,
   progressToNextRank,
@@ -195,5 +197,21 @@ describe('learnedConcepts', () => {
     const learned = learnedConcepts(content(), completeAll(['py-01-demo'], 0));
     expect(learned.has('py.for')).toBe(true);
     expect(learned.has('sh.ls')).toBe(false);
+  });
+});
+
+describe('seenConcepts / conceptTeacher', () => {
+  it('soma aos aprendidos o que as missões abertas estão ensinando', () => {
+    const progress = completeAll(['py-01-demo'], 0);
+    const seen = seenConcepts(content(), progress, [null, 'term-01-demo']);
+    expect(seen.has('py.for')).toBe(true);
+    expect(seen.has('sh.ls')).toBe(true);
+    expect(seen.has('net.ip')).toBe(false);
+  });
+
+  it('todo conceito tem uma missão que o ensina', () => {
+    for (const id of content().concepts.keys()) {
+      expect(conceptTeacher(content(), id), id).toBeDefined();
+    }
   });
 });

@@ -116,6 +116,29 @@ export function learnedConcepts(content: GameContent, progress: Progress): Set<s
   return learned;
 }
 
+/**
+ * Conceitos que o Manual do Técnico mostra: os aprendidos nas missões
+ * concluídas mais os que as missões abertas agora estão ensinando (o aviso
+ * de erro de uma guiada pode linkar a página do que ela ensina).
+ */
+export function seenConcepts(
+  content: GameContent,
+  progress: Progress,
+  openMissionIds: readonly (string | null)[],
+): Set<string> {
+  const seen = learnedConcepts(content, progress);
+  for (const id of openMissionIds) {
+    if (id === null) continue;
+    for (const concept of content.missionsById.get(id)?.teaches ?? []) seen.add(concept);
+  }
+  return seen;
+}
+
+/** Primeira missão (por id) que ensina o conceito: "Aprenda em …" no manual. */
+export function conceptTeacher(content: GameContent, conceptId: string): Mission | undefined {
+  return content.missions.find((m) => m.teaches.includes(conceptId));
+}
+
 export type CompletionResult =
   | { ok: true; progress: Progress; reward: XpReward; promotedTo: Rank | null }
   | { ok: false; reason: 'unknown_mission' | 'already_completed' | 'locked' };

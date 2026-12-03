@@ -257,6 +257,20 @@ export function validateContent(raw: RawContent): ContentResult {
           `${where}: o validador "${validator.type}" não serve para a trilha "${mission.track}".`,
         );
       }
+      if (validator.concept && !concepts.has(validator.concept)) {
+        ref(`${where}: o conceito "${validator.concept}" não tem página em content/concepts.`);
+      }
+    }
+    if (mission.stage === 'guided') {
+      mission.steps.forEach((step, i) => {
+        step.commonMistakes.forEach((m, j) => {
+          if (m.concept && !concepts.has(m.concept)) {
+            ref(
+              `steps.${i}.commonMistakes.${j}: o conceito "${m.concept}" não tem página em content/concepts.`,
+            );
+          }
+        });
+      });
     }
     if (mission.initialState.kind === 'network') {
       const problem = sessionHostIssue(mission.initialState);

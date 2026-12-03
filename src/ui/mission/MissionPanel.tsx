@@ -2,6 +2,7 @@ import type { Mission } from '@core/content/schemas';
 import type { GameContent } from '@core/content/validateContent';
 import { dismissHelp, revealNextHint, revealStepHint, type StallReason } from '@core/missionRun';
 import { computeReward, type CompletionResult } from '@core/progression';
+import { useManual } from '@state/manualStore';
 import type { ReactNode } from 'react';
 import { STAGE_LABEL } from '../labels';
 import { RichText } from '../RichText';
@@ -56,6 +57,7 @@ export function MissionPanel({
   const requester = content.npcs.get(mission.requester);
   const mentor = content.npcs.get(MENTOR_ID);
   const { progress, stall, completion } = run;
+  const showManual = useManual((s) => s.show);
 
   return (
     <aside className="mission-panel" aria-label="Chamado">
@@ -76,7 +78,12 @@ export function MissionPanel({
 
       <div className="mission-scroll">
         {completion ? (
-          <CompletionCard mission={mission} completion={completion} onClose={onClose} />
+          <CompletionCard
+            mission={mission}
+            completion={completion}
+            mentor={mentor}
+            onClose={onClose}
+          />
         ) : (
           <>
             {mission.stage !== 'guided' && (
@@ -111,9 +118,23 @@ export function MissionPanel({
 
             {progress.feedback.length > 0 && (
               <div className="mission-feedback" role="alert">
-                {progress.feedback.map((message, i) => (
+                {progress.feedback.map(({ message, concept }, i) => (
                   <p key={i}>
                     <RichText text={message} />
+                    {concept && content.concepts.has(concept) && (
+                      <>
+                        {' '}
+                        <button
+                          type="button"
+                          className="mission-link"
+                          onClick={() => {
+                            showManual(concept);
+                          }}
+                        >
+                          📖 Ver no manual
+                        </button>
+                      </>
+                    )}
                   </p>
                 ))}
               </div>
@@ -358,10 +379,12 @@ function XpLine({ base, bonus }: { base: number; bonus: number }) {
 function CompletionCard({
   mission,
   completion,
+  mentor,
   onClose,
 }: {
   mission: Mission;
   completion: CompletionResult;
+  mentor: Parameters<typeof NpcAvatar>[0]['npc'];
   onClose: () => void;
 }) {
   return (
@@ -376,9 +399,16 @@ function CompletionCard({
             </p>
           )}
           {completion.promotedTo && (
-            <p className="mission-promotion">
-              🎉 Você foi promovido a <strong>{completion.promotedTo.title}</strong>!
-            </p>
+            <>
+              <p className="mission-promotion">
+                🎉 Você foi promovido a <strong>{completion.promotedTo.title}</strong>!
+              </p>
+              {completion.promotedTo.promotion && (
+                <Balloon npc={mentor} name={mentor?.name}>
+                  <RichText text={completion.promotedTo.promotion} />
+                </Balloon>
+              )}
+            </>
           )}
         </>
       ) : (

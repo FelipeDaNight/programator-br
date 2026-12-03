@@ -80,3 +80,20 @@ describe.each(missions.map((m) => [m.id, m] as const))('%s', (_id, mission) => {
     });
   }
 });
+
+describe('erros comuns de Python são reconhecidos', () => {
+  it('py-02: return dentro do for', () => {
+    const mission = result.content.missionsById.get('py-02-guided');
+    if (mission?.stage !== 'guided') throw new Error('esperava a guiada py-02');
+    const code =
+      'def calcular_media(notas):\n    total = 0\n    for nota in notas:\n        total = total + nota\n        media = total / len(notas)\n        return media\n';
+    const step = mission.steps[1];
+    if (!step) throw new Error('passo dividir sumiu');
+    const plan = planPythonStep(step);
+    const check = plan.interpret(inspect(code, plan.queries));
+    expect(check.passed).toBe(false);
+    expect(check.mistake).toBe(true);
+    expect(check.message).toContain('dentro do `for`');
+    expect(check.concept).toBe('py.return'); // o aviso linka a página do return
+  });
+});

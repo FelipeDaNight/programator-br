@@ -242,6 +242,29 @@ Fase 1: Rita aparece só como retrato 2D nos balões; modelo 3D na Fase 3.
 - Conclusão: `progressStore.completeMission` com as dicas usadas; cartão com XP, bônus e
   promoção. A tela da missão (`src/ui/mission/`) fica montada enquanto o jogo estiver aberto.
 
+### Implementação (Etapa 10)
+
+- **Manual do Técnico** (`src/ui/manual/ManualDrawer.tsx`, estado em `src/state/manualStore.ts`):
+  gaveta à direita das telas focadas, aberta pelo botão **📖 Manual** da barra (computador e
+  rack) ou pelo **Ver no manual** de um aviso de erro. Esc fecha.
+  - Mostra só o que o jogador já viu: conceitos das missões concluídas mais os das missões
+    abertas agora (`seenConcepts`). O resto aparece como "???" com a missão que ensina
+    (`conceptTeacher`). Página: resumo, exemplo, explicação e erros comuns.
+  - Cada aviso (`RunProgress.feedback`) leva o conceito do validador. Um erro comum pode
+    apontar outra página com `concept` (ex.: `return` dentro do `for` abre "return", não
+    "Divisão"). O validador de conteúdo confere que todo conceito citado tem página.
+- **Promoção**: cada cargo em `ranks.json` tem `promotion`, a fala da Rita no cartão de
+  conclusão. A de Júnior não promete a rede na hora: sem dicas, a promoção sai na guiada de
+  Python, antes de liberar o rack.
+- **Erros comuns** novos: `Logs` com L maiúsculo (term-02), IP sem máscara `/32` e gateway
+  apontando para a impressora (net-02), `return` dentro do `for` (py-02). Cada um tem teste
+  mostrando que é reconhecido e que a correção sugerida funciona.
+- **Fase 1 inteira pela interface** (`src/ui/mission/PhaseOne.test.tsx`): as 9 missões em
+  ordem, com os gabaritos digitados no terminal ou no editor (o Monaco vira um `<textarea>` e
+  o Python roda no Pyodide do Node). Confere desbloqueio, XP, a promoção com a fala da Rita e
+  que o rack só abre depois. Escolhido em vez de Playwright para rodar no `npm test` sem baixar
+  navegador no Windows; a cena 3D e o foco continuam conferidos à mão no navegador.
+
 ### Grafo de conceitos
 
 Cada missão declara `teaches: string[]` e `requires: string[]`. O validador de conteúdo (roda no
@@ -354,7 +377,7 @@ chamados de Estagiário.
 7. Sistema de foco ✅
 8. Telas + modo livre (marco jogável) ✅
 9. Fluxos de estágio (demo, guiada, chamado) ✅
-10. Conteúdo final, manual, promoção, E2E
+10. Conteúdo final, manual, promoção, E2E ✅
 11. Acabamento
 
 ## Assets

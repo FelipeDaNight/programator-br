@@ -44,9 +44,12 @@ describe('prática guiada', () => {
   });
 
   it('tentativa errada mostra o motivo e conta erro', () => {
-    const p = recordGuidedCheck(startRun(), { results: [fail('não existe')], attempt: true });
+    const p = recordGuidedCheck(startRun(), {
+      results: [fail('não existe', 'sh.mv')],
+      attempt: true,
+    });
     expect(p.errors).toBe(1);
-    expect(p.feedback).toEqual(['não existe']);
+    expect(p.feedback).toEqual([{ message: 'não existe', concept: 'sh.mv' }]);
   });
 
   it('erro comum sempre aparece e conta, mesmo num comando que "deu certo"', () => {
@@ -55,7 +58,7 @@ describe('prática guiada', () => {
       attempt: false,
     });
     expect(p.errors).toBe(1);
-    expect(p.feedback).toEqual(['notas.txt não é log']);
+    expect(p.feedback).toEqual([{ message: 'notas.txt não é log' }]);
   });
 
   it('dica: conta uma vez por passo', () => {
@@ -71,10 +74,10 @@ describe('prática guiada', () => {
 
 describe('chamado', () => {
   it('entrega com falhas mostra os motivos sem repetir e conta erro', () => {
-    const p = recordChallengeCheck(startRun(), [pass(), fail('A'), fail('A'), fail('B')]);
+    const p = recordChallengeCheck(startRun(), [pass(), fail('A'), fail('A'), fail('B', 'sh.ls')]);
     expect(p.current).toBe(0);
     expect(p.errors).toBe(1);
-    expect(p.feedback).toEqual(['A', 'B']);
+    expect(p.feedback).toEqual([{ message: 'A' }, { message: 'B', concept: 'sh.ls' }]);
   });
 
   it('entrega com tudo certo conclui', () => {

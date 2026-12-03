@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { getBundledContent } from '@core/content/bundledContent';
 import type { GameContent } from '@core/content/validateContent';
+import { manualStore } from '@state/manualStore';
 import { missionStore } from '@state/missionStore';
 import { progressStore } from '@state/progressStore';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -108,6 +109,8 @@ describe('prática guiada', () => {
     typeCommand('mv notas.txt logs/');
     expect(screen.getByRole('alert').textContent).toContain('não é um log');
     expect(panel()).not.toContain('Quer uma dica?');
+    click(/Ver no manual/);
+    expect(manualStore.getState()).toMatchObject({ isOpen: true, conceptId: 'sh.glob' });
 
     typeCommand('mv arquivo-que-nao-existe logs/');
     expect(panel()).toContain('Quer uma dica?');

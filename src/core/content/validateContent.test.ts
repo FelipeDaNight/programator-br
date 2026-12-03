@@ -63,6 +63,20 @@ describe('validateContent detecta problemas', () => {
     expect(issues).toContain('"py.fantasma" não tem página');
   });
 
+  it('conceito inexistente num validador ou num erro comum', () => {
+    const raw = rawCopy();
+    const { data } = missionFile(raw, 'py-02-guided');
+    const step = (
+      data.steps as { validator: { concept?: string }; commonMistakes: { concept?: string }[] }[]
+    )[1];
+    if (!step?.commonMistakes[0]) throw new Error('py-02 mudou');
+    step.validator.concept = 'py.sumiu';
+    step.commonMistakes[0].concept = 'py.tambem-sumiu';
+    const issues = issuesOf(raw).join('\n');
+    expect(issues).toContain('steps.1.validator: o conceito "py.sumiu"');
+    expect(issues).toContain('steps.1.commonMistakes.0: o conceito "py.tambem-sumiu"');
+  });
+
   it('nome do arquivo diferente do id', () => {
     const raw = rawCopy();
     missionFile(raw, 'py-01-demo').data.id = 'py-01-outro';

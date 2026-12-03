@@ -1,7 +1,31 @@
 [
-  { "id": "estagiario", "title": "Estagiário", "xpRequired": 0 },
-  { "id": "junior", "title": "Júnior", "xpRequired": 200 },
-  { "id": "pleno", "title": "Pleno", "xpRequired": 600 },
-  { "id": "senior", "title": "Sênior", "xpRequired": 1400 },
-  { "id": "especialista", "title": "Especialista", "xpRequired": 3000 }
+  {
+    "id": "estagiario",
+    "title": "Estagiário",
+    "xpRequired": 0
+  },
+  {
+    "id": "junior",
+    "title": "Júnior",
+    "xpRequired": 200,
+    "promotion": "Parabéns, Júnior! Agora você também cuida da rede. Feche os chamados de terminal e Python que ainda faltam e os de rede aparecem no rack, no canto do fundo do escritório."
+  },
+  {
+    "id": "pleno",
+    "title": "Pleno",
+    "xpRequired": 600,
+    "promotion": "Parabéns, Pleno! Você já resolve sozinho o dia a dia da equipe."
+  },
+  {
+    "id": "senior",
+    "title": "Sênior",
+    "xpRequired": 1400,
+    "promotion": "Parabéns, Sênior! Agora a equipe conta com você nos problemas mais difíceis."
+  },
+  {
+    "id": "especialista",
+    "title": "Especialista",
+    "xpRequired": 3000,
+    "promotion": "Especialista! Daqui para a frente, quem ensina é você."
+  }
 ]

@@ -86,7 +86,18 @@
         "subnet": "192.168.1.0/24",
         "concept": "net.mascara"
       },
-      "hint": "`ip addr add 192.168.1.11/24 dev eth0`"
+      "hint": "`ip addr add 192.168.1.11/24 dev eth0`",
+      "commonMistakes": [
+        {
+          "detector": {
+            "type": "net_iface_in_subnet",
+            "host": "pc-02",
+            "iface": "eth0",
+            "subnet": "192.168.1.11/32"
+          },
+          "message": "Faltou a máscara: sem o `/24`, o endereço fica /32 e o PC-02 não enxerga mais ninguém. Remova com `ip addr del 192.168.1.11/32 dev eth0` e adicione de novo com `/24`."
+        }
+      ]
     },
     {
       "id": "ping-local",
@@ -108,7 +119,17 @@
         "gateway": "192.168.1.1",
         "concept": "net.gateway"
       },
-      "hint": "`ip route add default via 192.168.1.1`"
+      "hint": "`ip route add default via 192.168.1.1`",
+      "commonMistakes": [
+        {
+          "detector": {
+            "type": "net_default_gateway",
+            "host": "pc-02",
+            "gateway": "192.168.1.20"
+          },
+          "message": "O 192.168.1.20 é o servidor de impressão, não o roteador. O gateway é o roteador (192.168.1.1): troque com `ip route replace default via 192.168.1.1`."
+        }
+      ]
     },
     {
       "id": "ping-remoto",
