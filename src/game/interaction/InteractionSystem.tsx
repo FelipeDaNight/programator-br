@@ -46,10 +46,9 @@ export function InteractionSystem() {
       const { mode, target, showNotice, dispatch } = gameStore.getState();
       if (!acceptsWorldInput(mode) || !target) return;
       if (target.station) {
-        // Por enquanto toda estação abre no modo livre; a Etapa 9 liga os chamados.
         dispatch({
           type: 'FOCUS',
-          focus: { targetId: target.id, station: target.station, missionId: null },
+          focus: { targetId: target.id, station: target.station },
         });
       } else if (target.message) {
         showNotice(target.message);

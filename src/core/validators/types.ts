@@ -5,6 +5,8 @@ export interface ValidatorResult {
   message: string;
   /** Conceito exercitado: o feedback linka a página do manual. */
   concept?: string;
+  /** A falha é um erro comum conhecido (o jogador fez algo, mas do jeito errado). */
+  mistake?: true;
 }
 
 export const pass = (concept?: string): ValidatorResult =>
@@ -12,6 +14,12 @@ export const pass = (concept?: string): ValidatorResult =>
 
 export const fail = (message: string, concept?: string): ValidatorResult =>
   concept ? { passed: false, message, concept } : { passed: false, message };
+
+/** Falha por um erro comum previsto no conteúdo (`commonMistakes`). */
+export const mistake = (message: string, concept?: string): ValidatorResult => ({
+  ...fail(message, concept),
+  mistake: true,
+});
 
 /** Troca `{chave}` pelos valores; chaves desconhecidas ficam como estão. */
 export function interpolate(

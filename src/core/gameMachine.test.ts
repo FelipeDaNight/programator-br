@@ -31,7 +31,7 @@ describe('gameMachine', () => {
 });
 
 describe('modo focado', () => {
-  const focus = { targetId: 'workstation-main', station: 'workstation', missionId: null } as const;
+  const focus = { targetId: 'workstation-main', station: 'workstation' } as const;
   const enter = (mode: GameMode) => transition(mode, { type: 'FOCUS', focus });
 
   it('explorando → entrando → focado → saindo → explorando', () => {

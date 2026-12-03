@@ -10,7 +10,7 @@ export interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
   /** Ctrl+Enter (Cmd+Enter no Mac). */
-  onRun?: () => void;
+  onRun?: (() => void) | undefined;
   readOnly?: boolean;
   /** A tela está visível? Ao voltar a ficar, o cursor volta para o editor. */
   active?: boolean;

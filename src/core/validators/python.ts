@@ -5,7 +5,7 @@
  */
 import type { GuidedStep, JsonValue, Validator } from '@core/content/schemas';
 import type { PythonError, PythonQuery, PythonResponse, QueryResult } from '@sim/python';
-import { fail, interpolate, pass, type ValidatorResult } from './types';
+import { fail, interpolate, mistake as mistakeResult, pass, type ValidatorResult } from './types';
 
 export const PYTHON_VALIDATOR_TYPES = [
   'python_function_defined',
@@ -238,7 +238,7 @@ export function planPythonStep(step: GuidedStep): PythonCheck<ValidatorResult> {
       if (!main) return fail('Este passo não é de Python.');
       const [result, ...detected] = check.interpret(response);
       const mistake = mistakes.find((_m, i) => detected[i]?.passed);
-      if (mistake) return fail(mistake.message, main.concept);
+      if (mistake) return mistakeResult(mistake.message, main.concept);
       return result ?? fail('Passo inválido.');
     },
   };

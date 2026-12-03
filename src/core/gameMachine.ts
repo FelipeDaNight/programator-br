@@ -13,13 +13,14 @@ import type { Station } from './content/schemas';
  * já foi capturado de novo; se não, cai na pausa ("Clique para jogar").
  */
 
-/** O que está em foco: qual objeto, de qual estação, e com qual chamado. */
+/**
+ * O que está em foco: qual objeto e de qual estação. O chamado aberto em cada
+ * estação fica no missionStore (pode ser aberto com a tela já em uso).
+ */
 export interface Focus {
   /** Id do objeto interativo (a câmera usa para achar a âncora). */
   targetId: string;
   station: Station;
-  /** Chamado aberto, ou null para o modo livre da estação. */
-  missionId: string | null;
 }
 
 export type GameMode =

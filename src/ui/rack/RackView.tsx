@@ -1,8 +1,10 @@
 import { createMissionShell } from '@core/validators/shell';
 import { createTerminalSession } from '@sim/terminal';
+import { useMissions } from '@state/missionStore';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { FocusFrame } from '../focus/FocusFrame';
 import type { FocusViewProps } from '../focus/types';
+import { MissionView } from '../mission/MissionView';
 import { NetworkStatus } from '../network/NetworkStatus';
 import { terminalExplainer } from '../terminal/explain';
 import { TerminalView } from '../terminal/TerminalView';
@@ -12,8 +14,13 @@ const WELCOME = [
   'Modo livre: use `ip addr`, `ip route` e `ping` à vontade. Nada aqui conta para os chamados.',
 ];
 
-/** Rack de rede: terminal na rede do escritório (content/sandbox.json) e a lista de equipamentos. */
+/**
+ * Rack de rede. Com um chamado de rede aberto, mostra o chamado; sem chamado,
+ * o console livre na rede do escritório (content/sandbox.json) com a lista de
+ * equipamentos. O console livre continua montado por baixo do chamado.
+ */
 export function RackView({ content, active, onExit, exitShortcut }: FocusViewProps) {
+  const missionId = useMissions((s) => s.open.rack);
   const [resets, setResets] = useState(0);
   const session = useMemo(
     () => {
@@ -31,27 +38,30 @@ export function RackView({ content, active, onExit, exitShortcut }: FocusViewPro
     <FocusFrame
       title="Rack de rede"
       status={
-        <button
-          type="button"
-          className="focus-secondary"
-          onClick={() => {
-            setResets((n) => n + 1);
-          }}
-          title="Volta a rede à configuração inicial"
-        >
-          Reiniciar rede
-        </button>
+        !missionId && (
+          <button
+            type="button"
+            className="focus-secondary"
+            onClick={() => {
+              setResets((n) => n + 1);
+            }}
+            title="Volta a rede à configuração inicial"
+          >
+            Reiniciar rede
+          </button>
+        )
       }
       exitShortcut={exitShortcut}
       onExit={onExit}
     >
-      <div className="rack">
+      {missionId && <MissionView station="rack" content={content} active={active} />}
+      <div className="rack" hidden={missionId !== null}>
         <TerminalView
           key={resets}
           session={session}
           explain={explain}
           welcome={WELCOME}
-          active={active}
+          active={active && missionId === null}
         />
         {state.network && (
           <aside className="rack-side">

@@ -88,7 +88,7 @@ Máquina de estados explícita no store:
 
 ```
 exploring ⇄ paused
-exploring → entering_focus → focused(taskType, missionId | null) → exiting_focus → exploring
+exploring → entering_focus → focused(station) → exiting_focus → exploring
 ```
 
 - Ao interagir: movimento pausa, pointer lock é liberado, a câmera interpola (~0,4 s) até a
@@ -100,12 +100,14 @@ exploring → entering_focus → focused(taskType, missionId | null) → exiting
 - O estado da tarefa (código, histórico do terminal, VFS, rede) persiste ao sair e voltar.
 - Telas focadas são registradas num `focusViewRegistry` (`taskType → componente`). A câmera só
   conhece âncoras; adicionar SQL ou hardware não mexe no sistema de câmera.
-- `missionId: null` = **modo livre** (sandbox) daquela estação.
+- O chamado aberto em cada estação fica no `missionStore` (`src/state/missionStore.ts`), não no
+  estado do foco: dá para abrir um chamado com a tela já em uso. Sem chamado aberto, a estação
+  fica no **modo livre** (sandbox).
 
 ### Implementação (Etapas 7 e 8)
 
 - `src/core/gameMachine.ts`: estados `entering_focus | focused | exiting_focus` com `focus`
-  (`targetId`, `station`, `missionId`). Eventos `FOCUS`, `EXIT_FOCUS` e `CAMERA_ARRIVED`
+  (`targetId`, `station`). Eventos `FOCUS`, `EXIT_FOCUS` e `CAMERA_ARRIVED`
   (com `pointerLocked`). No foco, perder ou ganhar o pointer lock não muda o estado.
 - Sair (`gameStore.exitFocus`) pede o pointer lock **na hora**: o clique em "Sair" ou o
   Alt+Q é o gesto que o navegador exige, e o jogador volta a andar sem clicar de novo. Se o
@@ -222,6 +224,24 @@ conceito antigo linka a página do manual).
 
 Fase 1: Rita aparece só como retrato 2D nos balões; modelo 3D na Fase 3.
 
+### Implementação (Etapa 9)
+
+- Abrir: na lista de Chamados (seu computador). Um chamado por estação; chamados de rede abrem
+  no rack ("Atender no rack") e o jogador vai até lá. Concluídos podem ser refeitos sem XP.
+- `src/core/missionRun.ts` (puro, testado): passo atual, erros no passo, tempo parado, dicas
+  usadas e a oferta de ajuda (`stallReason`, limiares em `balance.json`).
+  - Guiada: confere a partir do passo atual depois de cada comando (terminal) ou execução
+    (Python); um comando pode cumprir mais de um passo. Comando sem erro que não resolve
+    (ex.: `ls`) não conta como erro: explorar não é errar. Erro comum (`commonMistakes`)
+    aparece na hora. Dica: uma por passo, conta uma vez.
+  - Chamado: só confere ao clicar em **Entregar chamado**; mostra as mensagens do conteúdo
+    (que não entregam a resposta). Até 3 dicas, em ordem.
+  - O relógio de "parado" só anda com a aba visível e a tela do chamado à vista.
+- Demonstração: ◀ Voltar / Próximo ▶ / Recomeçar. Voltar recria a sessão do estado inicial e
+  refaz os comandos dos passos anteriores (determinístico); no Python, volta o código.
+- Conclusão: `progressStore.completeMission` com as dicas usadas; cartão com XP, bônus e
+  promoção. A tela da missão (`src/ui/mission/`) fica montada enquanto o jogo estiver aberto.
+
 ### Grafo de conceitos
 
 Cada missão declara `teaches: string[]` e `requires: string[]`. O validador de conteúdo (roda no
@@ -333,7 +353,7 @@ chamados de Estagiário.
 6. Mundo em primeira pessoa ✅ (feita antes da 3, a pedido)
 7. Sistema de foco ✅
 8. Telas + modo livre (marco jogável) ✅
-9. Fluxos de estágio (demo, guiada, chamado)
+9. Fluxos de estágio (demo, guiada, chamado) ✅
 10. Conteúdo final, manual, promoção, E2E
 11. Acabamento
 

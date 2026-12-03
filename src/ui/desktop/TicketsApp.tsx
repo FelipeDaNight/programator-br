@@ -1,4 +1,4 @@
-import type { Mission } from '@core/content/schemas';
+import type { Mission, Station } from '@core/content/schemas';
 import type { GameContent } from '@core/content/validateContent';
 import {
   missionStatus,
@@ -9,6 +9,7 @@ import {
   type LockReason,
   type MissionStatus,
 } from '@core/progression';
+import { missionStore, useMissions } from '@state/missionStore';
 import { useProgress } from '@state/progressStore';
 import { useState } from 'react';
 import { STAGE_LABEL, TRACK_LABEL, TRACK_ORDER } from '../labels';
@@ -27,10 +28,17 @@ function lockText(reason: LockReason, content: GameContent): string {
 }
 
 /**
- * Lista de chamados (só leitura nesta versão): status, quem pediu e por que
- * está bloqueado. Abrir e resolver chamados chega com os fluxos de estágio.
+ * Lista de chamados: status, quem pediu, por que está bloqueado e o botão de
+ * abrir. Chamados de rede abrem no rack: o jogador vai até lá para atender.
  */
-export function TicketsApp({ content }: { content: GameContent }) {
+export function TicketsApp({
+  content,
+  onOpened,
+}: {
+  content: GameContent;
+  /** Chamado aberto (a área de trabalho mostra o da sua mesa na hora). */
+  onOpened: (station: Station) => void;
+}) {
   const progress = useProgress((s) => s.progress);
   const xp = totalXp(progress);
   const rank = rankForXp(xp, content.ranks);
@@ -95,14 +103,22 @@ export function TicketsApp({ content }: { content: GameContent }) {
 
       <div className="tickets-detail">
         {selected ? (
-          <TicketDetail mission={selected.mission} status={selected.status} content={content} />
+          <TicketDetail
+            mission={selected.mission}
+            status={selected.status}
+            content={content}
+            onOpened={onOpened}
+          />
         ) : (
           <div className="tickets-empty">
             <p>Escolha um chamado para ver os detalhes.</p>
             <p>
-              Em breve você vai abrir os chamados por aqui. Por enquanto, pratique à vontade no{' '}
-              <strong>Terminal</strong> e no <strong>Python</strong>, e no rack de rede do
-              escritório.
+              Comece pelos chamados <strong>Disponíveis</strong>: primeiro a Rita demonstra, depois
+              você pratica com ajuda e, por fim, resolve sozinho.
+            </p>
+            <p>
+              Para treinar sem compromisso, use o <strong>Terminal</strong> e o{' '}
+              <strong>Python</strong> aqui do lado, ou o rack de rede do escritório.
             </p>
           </div>
         )}
@@ -115,12 +131,22 @@ function TicketDetail({
   mission,
   status,
   content,
+  onOpened,
 }: {
   mission: Mission;
   status: MissionStatus;
   content: GameContent;
+  onOpened: (station: Station) => void;
 }) {
   const requester = content.npcs.get(mission.requester);
+  const openHere = useMissions((s) => s.open[mission.station]);
+  const busyWith = openHere && openHere !== mission.id ? content.missionsById.get(openHere) : null;
+  const isOpen = openHere === mission.id;
+  const atRack = mission.station === 'rack';
+  const open = () => {
+    const result = missionStore.getState().openMission(content, mission.id);
+    if (result.ok) onOpened(result.station);
+  };
   return (
     <article className="ticket-detail">
       <header>
@@ -151,8 +177,31 @@ function TicketDetail({
         <RichText text={mission.ticket.body} />
       </p>
       <footer className={`ticket-state ticket-state--${status.kind}`}>
-        {status.kind === 'completed' && <>Concluído: +{status.record.xp} XP.</>}
-        {status.kind === 'available' && <>Disponível. Abrir chamados chega na próxima versão.</>}
+        {status.kind === 'completed' && <p>Concluído: +{status.record.xp} XP.</p>}
+        {status.kind === 'available' && <p>Disponível.</p>}
+        {status.kind !== 'locked' && busyWith && (
+          <p>
+            Você já está atendendo “{busyWith.title}”{atRack ? ' no rack' : ''}. Conclua ou abandone
+            esse chamado antes de abrir outro.
+          </p>
+        )}
+        {status.kind !== 'locked' && !busyWith && isOpen && atRack && (
+          <p>
+            Aberto no <strong>rack de rede</strong> (canto do fundo do escritório). Vá até lá para
+            atender.
+          </p>
+        )}
+        {status.kind !== 'locked' && !busyWith && !(isOpen && atRack) && (
+          <button type="button" className="ticket-open" onClick={open}>
+            {isOpen
+              ? 'Voltar ao chamado'
+              : atRack
+                ? 'Atender no rack'
+                : status.kind === 'completed'
+                  ? 'Refazer (sem XP)'
+                  : 'Abrir chamado'}
+          </button>
+        )}
         {status.kind === 'locked' && (
           <ul>
             {status.reasons.map((reason, i) => (

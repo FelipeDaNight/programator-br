@@ -56,7 +56,6 @@ export function FocusLayer({ content }: { content: GameContent }) {
           <div key={station} className="focus-layer" hidden={!active}>
             <View
               content={content}
-              missionId={focus?.station === station ? focus.missionId : null}
               active={active}
               onExit={exitFocus}
               exitShortcut={exitShortcut}

@@ -11,11 +11,13 @@ import {
 } from '@sim/terminal';
 import {
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
   type KeyboardEvent,
+  type Ref,
 } from 'react';
 import { RichText } from '../RichText';
 
@@ -33,6 +35,27 @@ export interface TerminalViewProps {
   active?: boolean;
   /** Chamado depois de cada comando. */
   onCommand?: (input: string) => void;
+  /** Só assiste (ex.: a mentora demonstrando): a linha de comando fica bloqueada. */
+  readOnly?: boolean;
+  /** Texto na linha bloqueada. */
+  readOnlyHint?: string;
+  /** Para quem precisa rodar comandos "digitados" por fora (a demonstração). */
+  ref?: Ref<TerminalHandle>;
+  /** Comandos já rodados na sessão antes de abrir (ex.: voltar um passo da demonstração). */
+  transcript?: readonly TranscriptEntry[];
+}
+
+/** Um comando já executado: o prompt de antes, o que foi digitado e a saída. */
+export interface TranscriptEntry {
+  prompt: string;
+  input: string;
+  lines: readonly OutputLine[];
+  clear: boolean;
+}
+
+export interface TerminalHandle {
+  /** Roda o comando como se tivesse sido digitado (aparece na tela, com explicação). */
+  run: (input: string) => void;
 }
 
 type Row =
@@ -56,6 +79,10 @@ export function TerminalView({
   autoFocus = true,
   active = true,
   onCommand,
+  readOnly = false,
+  readOnlyHint = '(só acompanhe)',
+  ref,
+  transcript = [],
 }: TerminalViewProps) {
   const state = useSyncExternalStore(session.subscribe, session.getState);
   const prompt = formatPrompt(state);
@@ -64,9 +91,26 @@ export function TerminalView({
   const makeRows = (rows: readonly NewRow[]): Row[] =>
     rows.map((row) => ({ ...row, id: (nextId.current += 1) }));
 
-  const [rows, setRows] = useState<Row[]>(() =>
-    welcome.map((text, i) => ({ id: -1 - i, kind: 'info', text })),
-  );
+  /** Linhas de um comando: o eco do que foi digitado, a saída e as explicações dos erros. */
+  const commandRows = (entry: TranscriptEntry): NewRow[] => {
+    const output = entry.lines.flatMap((line): NewRow[] => [
+      { kind: 'output', line },
+      ...(line.error && explain
+        ? explain(line.error).map((text): NewRow => ({ kind: 'explain', text }))
+        : []),
+    ]);
+    return entry.clear
+      ? output
+      : [{ kind: 'input', prompt: entry.prompt, text: entry.input }, ...output];
+  };
+
+  const [rows, setRows] = useState<Row[]>(() => {
+    let initial: NewRow[] = welcome.map((text): NewRow => ({ kind: 'info', text }));
+    for (const entry of transcript) {
+      initial = entry.clear ? commandRows(entry) : [...initial, ...commandRows(entry)];
+    }
+    return initial.map((row, i) => ({ ...row, id: -1 - i }));
+  });
   const [input, setInput] = useState('');
   /** Posição no histórico ao usar ↑/↓ (null = editando uma linha nova). */
   const [historyIndex, setHistoryIndex] = useState<number | null>(null);
@@ -86,8 +130,8 @@ export function TerminalView({
   }, [rows]);
 
   useEffect(() => {
-    if (active && autoFocus) inputRef.current?.focus();
-  }, [active, autoFocus]);
+    if (active && autoFocus && !readOnly) inputRef.current?.focus();
+  }, [active, autoFocus, readOnly]);
 
   useLayoutEffect(() => {
     const cursor = pendingCursor.current;
@@ -102,22 +146,19 @@ export function TerminalView({
     setInput(value);
   };
 
-  const run = () => {
-    const typed = input;
-    const echo: NewRow = { kind: 'input', prompt, text: typed };
+  const runInput = (typed: string) => {
     const result = session.execute(typed);
-    const output: NewRow[] = result.lines.flatMap((line): NewRow[] => [
-      { kind: 'output', line },
-      ...(line.error && explain
-        ? explain(line.error).map((text): NewRow => ({ kind: 'explain', text }))
-        : []),
-    ]);
-    if (result.clear) append(output, true);
-    else append([echo, ...output]);
-    setInput('');
-    setHistoryIndex(null);
+    append(commandRows({ prompt, input: typed, ...result }), result.clear);
     onCommand?.(typed);
   };
+
+  const run = () => {
+    runInput(input);
+    setInput('');
+    setHistoryIndex(null);
+  };
+
+  useImperativeHandle(ref, () => ({ run: runInput }));
 
   const browseHistory = (direction: -1 | 1) => {
     const history = session.inputHistory();
@@ -147,6 +188,7 @@ export function TerminalView({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (readOnly) return;
     const el = event.currentTarget;
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -190,7 +232,9 @@ export function TerminalView({
               setInput(e.target.value);
             }}
             onKeyDown={onKeyDown}
-            autoFocus={autoFocus}
+            autoFocus={autoFocus && !readOnly}
+            readOnly={readOnly}
+            placeholder={readOnly ? readOnlyHint : undefined}
             aria-label="Linha de comando"
             spellCheck={false}
             autoComplete="off"

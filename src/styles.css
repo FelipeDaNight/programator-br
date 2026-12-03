@@ -1059,3 +1059,274 @@ kbd {
 .pause-shortcut small {
   color: #9ca3af;
 }
+
+/* ─── Missão aberta ─────────────────────────────────────────────────────── */
+
+.mission {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.mission-work {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mission-work > .terminal {
+  flex: 1;
+}
+
+.mission-panel {
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #1f2937;
+  background: #0f172a;
+}
+
+.mission-head {
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid #1f2937;
+}
+
+.mission-head small {
+  color: #9ca3af;
+}
+
+.mission-head h2 {
+  margin: 2px 0 8px;
+  font-size: 18px;
+}
+
+.mission-actions,
+.mission-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mission-panel button,
+.ticket-open {
+  font: inherit;
+  padding: 5px 12px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: #1e293b;
+  color: #f3f4f6;
+  cursor: pointer;
+}
+
+.mission-panel button:hover:not(:disabled),
+.ticket-open:hover {
+  background: #334155;
+}
+
+.mission-panel button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.mission-panel .mission-primary,
+.ticket-open {
+  border-color: #2563eb;
+  background: #1d4ed8;
+  font-weight: 600;
+}
+
+.mission-panel .mission-primary:hover:not(:disabled),
+.ticket-open:hover {
+  background: #2563eb;
+}
+
+.mission-panel .mission-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #93c5fd;
+  font-size: 13px;
+}
+
+.mission-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  line-height: 1.5;
+}
+
+.mission-scroll code {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.npc-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+}
+
+.balloon {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.balloon-body {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 4px 12px 12px;
+  background: #1e293b;
+}
+
+.balloon-body strong {
+  display: block;
+  font-size: 12px;
+  color: #c4b5fd;
+}
+
+.balloon-body p {
+  margin: 0 0 6px;
+}
+
+.balloon--help .balloon-body {
+  border: 1px solid #a16207;
+  background: #422006;
+}
+
+.mission-summary {
+  font-weight: 600;
+}
+
+.mission-lesson {
+  margin-top: 8px !important;
+  padding-top: 8px;
+  border-top: 1px solid #334155;
+  white-space: pre-line;
+}
+
+.mission-counter {
+  display: block;
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.mission-tip {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+.mission-steps,
+.mission-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mission-step {
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.mission-step--done {
+  color: #86efac;
+}
+
+.mission-step--current {
+  border: 1px solid #3b82f6;
+  background: #172554;
+}
+
+.mission-hint {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #3f2c06;
+  color: #fde68a;
+}
+
+.mission-feedback {
+  padding: 8px 12px;
+  border-left: 3px solid #f59e0b;
+  border-radius: 4px;
+  background: #1f1a0b;
+  color: #fcd34d;
+}
+
+.mission-feedback p {
+  margin: 0;
+}
+
+.mission-feedback p + p {
+  margin-top: 6px;
+}
+
+.mission-xp {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+.mission-xp small {
+  display: block;
+}
+
+.mission-complete {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #14532d55;
+}
+
+.mission-complete h3 {
+  margin: 0;
+}
+
+.mission-complete p {
+  margin: 0;
+}
+
+.mission-complete-xp {
+  font-size: 28px;
+  font-weight: 700;
+  color: #86efac;
+}
+
+.mission-promotion {
+  margin: 8px 0 !important;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #4c1d95;
+}
+
+.mission-complete button {
+  margin-top: 10px;
+}
+
+.ticket-state p {
+  margin: 0 0 8px;
+}
+
+.ticket-state > :last-child {
+  margin-bottom: 0;
+}
+
+.terminal-input::placeholder {
+  color: #6b7280;
+}

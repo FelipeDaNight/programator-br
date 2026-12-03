@@ -2,6 +2,8 @@
 import { getBundledContent } from '@core/content/bundledContent';
 import type { GameContent } from '@core/content/validateContent';
 import { gameStore } from '@state/gameStore';
+import { missionStore } from '@state/missionStore';
+import { progressStore } from '@state/progressStore';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FocusLayer } from './FocusLayer';
@@ -19,7 +21,7 @@ const focusOn = (station: 'workstation' | 'rack') => {
   act(() => {
     const { dispatch } = gameStore.getState();
     dispatch({ type: 'POINTER_LOCKED' });
-    dispatch({ type: 'FOCUS', focus: { targetId, station, missionId: null } });
+    dispatch({ type: 'FOCUS', focus: { targetId, station } });
     dispatch({ type: 'CAMERA_ARRIVED', pointerLocked: false });
   });
 };
@@ -44,6 +46,8 @@ const visible = (title: string) => {
 
 beforeEach(() => {
   gameStore.setState({ mode: { kind: 'exploring' } });
+  missionStore.setState({ open: { workstation: null, rack: null }, attempts: {} });
+  progressStore.getState().reset();
 });
 
 describe('FocusLayer', () => {
@@ -103,5 +107,21 @@ describe('FocusLayer', () => {
     expect(screen.getByText('Rack de rede')).toBeTruthy();
     expect(screen.getByText('PC da bancada')).toBeTruthy();
     expect(screen.getByText('Roteador')).toBeTruthy();
+  });
+
+  it('abrir um chamado na lista leva direto a ele; um chamado por mesa', () => {
+    render(<FocusLayer content={content()} />);
+    focusOn('workstation');
+    fireEvent.click(screen.getByRole('button', { name: /Rita organiza os backups/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir chamado' }));
+    expect(screen.getByRole('button', { name: 'Começar' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /Chamado aberto/ }).getAttribute('aria-current'),
+    ).toBe('page');
+
+    // Outro chamado da mesma mesa espera este terminar.
+    fireEvent.click(screen.getByRole('button', { name: /Chamados/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Rita calcula a temperatura/ }));
+    expect(screen.getByText(/Você já está atendendo/)).toBeTruthy();
   });
 });

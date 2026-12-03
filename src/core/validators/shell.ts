@@ -7,7 +7,7 @@ import { createNetwork, networkRegistry } from '@sim/network';
 import { createShell, defaultRegistry, type CommandRegistry, type ShellState } from '@sim/terminal';
 import { checkNetwork, isNetworkValidator, type NetworkValidator } from './network';
 import { checkCommandRan, checkFs, isTerminalValidator, type TerminalValidator } from './terminal';
-import { fail, type ValidatorResult } from './types';
+import { fail, mistake as mistakeResult, type ValidatorResult } from './types';
 
 export type ShellValidator = TerminalValidator | NetworkValidator;
 
@@ -90,7 +90,7 @@ export function checkGuidedStep(
   for (const mistake of step.commonMistakes) {
     if (!isShellValidator(mistake.detector)) continue;
     if (checkValidators([mistake.detector], state)[0]?.passed) {
-      return fail(mistake.message, step.validator.concept);
+      return mistakeResult(mistake.message, step.validator.concept);
     }
   }
   const validators = steps

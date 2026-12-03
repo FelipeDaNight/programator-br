@@ -4,6 +4,7 @@ import { createMemoryStorage } from '@core/save';
 import { progressSaveSpec, settingsSaveSpec } from '@core/saveSpecs';
 import { describe, expect, it, vi } from 'vitest';
 import { createGameStore } from './gameStore';
+import { createMissionStore } from './missionStore';
 import { createProgressStore } from './progressStore';
 import { createSettingsStore } from './settingsStore';
 
@@ -69,7 +70,7 @@ describe('settingsStore', () => {
 });
 
 describe('gameStore: modo focado', () => {
-  const focus = { targetId: 'workstation-main', station: 'workstation', missionId: null } as const;
+  const focus = { targetId: 'workstation-main', station: 'workstation' } as const;
 
   it('sair pede o pointer lock na hora (o clique/tecla é o gesto) e começa a volta da câmera', () => {
     const store = createGameStore();
@@ -94,5 +95,41 @@ describe('gameStore: modo focado', () => {
     store.getState().exitFocus();
     expect(request).not.toHaveBeenCalled();
     expect(store.getState().mode.kind).toBe('paused');
+  });
+});
+
+describe('missionStore', () => {
+  it('abre o chamado na estação dele, um por vez; bloqueado não abre', () => {
+    let progress = createProgressStore(createMemoryStorage(), fixedNow);
+    const store = createMissionStore(() => progress.getState().progress);
+    const c = content();
+
+    expect(store.getState().openMission(c, 'term-02-guided')).toEqual({
+      ok: false,
+      reason: 'locked',
+    });
+    expect(store.getState().openMission(c, 'term-01-demo')).toEqual({
+      ok: true,
+      station: 'workstation',
+    });
+    expect(store.getState().openMission(c, 'py-01-demo')).toEqual({
+      ok: false,
+      reason: 'busy',
+      busyWith: 'term-01-demo',
+    });
+    expect(store.getState().openMission(c, 'term-01-demo').ok).toBe(true);
+
+    store.getState().closeMission('workstation');
+    progress = createProgressStore(createMemoryStorage(), fixedNow);
+    progress.getState().completeMission(c, 'term-01-demo', 0);
+    expect(store.getState().openMission(c, 'term-02-guided').ok).toBe(true);
+    expect(store.getState().open).toEqual({ workstation: 'term-02-guided', rack: null });
+  });
+
+  it('recomeçar sobe a tentativa da missão', () => {
+    const store = createMissionStore(() => ({ completed: {} }));
+    store.getState().restartMission('term-01-demo');
+    store.getState().restartMission('term-01-demo');
+    expect(store.getState().attempts['term-01-demo']).toBe(2);
   });
 });
