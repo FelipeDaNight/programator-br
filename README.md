@@ -18,12 +18,26 @@ rode uma vez (descarta mudanças não salvas):
 git rm --cached -r . -q && git reset --hard
 ```
 
+## Abrir com dois cliques (Windows)
+
+Rode uma vez, na pasta do projeto, para criar o atalho **Plantão de TI** na Área de Trabalho:
+
+```bash
+npm run atalho
+```
+
+O atalho sobe o servidor do jogo numa janela minimizada e abre o navegador. Para encerrar,
+feche essa janela. Clicar de novo com o jogo já aberto só abre o navegador. Se mover a pasta do
+projeto, rode `npm run atalho` de novo.
+
 ## Comandos
 
 | Comando                | O que faz                                                                      |
 | ---------------------- | ------------------------------------------------------------------------------ |
 | `npm install`          | Instala as dependências                                                        |
 | `npm run dev`          | Servidor de desenvolvimento (http://localhost:5173)                            |
+| `npm run jogar`        | Igual ao `dev`, já abrindo o navegador (é o que o atalho usa)                  |
+| `npm run atalho`       | Cria o atalho na Área de Trabalho (Windows)                                    |
 | `npm test`             | Testes (Vitest)                                                                |
 | `npm run lint`         | ESLint, incluindo as regras de camadas                                         |
 | `npm run typecheck`    | Verificação de tipos                                                           |

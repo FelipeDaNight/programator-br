@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "jogar": "vite --port 5173 --strictPort --open",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
@@ -20,7 +21,8 @@
     "validate:content": "tsx --tsconfig tsconfig.node.json scripts/validate-content.ts",
     "prebuild": "npm run validate:content && npm run copy:pyodide",
     "copy:pyodide": "tsx --tsconfig tsconfig.node.json scripts/copy-pyodide.ts",
-    "postinstall": "npm run copy:pyodide"
+    "postinstall": "npm run copy:pyodide",
+    "atalho": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/criar-atalho.ps1"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
